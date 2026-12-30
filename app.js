@@ -353,7 +353,7 @@
     { id: 'mpu6050', title: 'MPU6050', pins: ['VCC', 'GND', 'SDA', 'SCL'], re: ['mpu6050', 'акселерометр', 'гироскоп'] },
     { id: 'hmc5883', title: 'HMC5883L (компас)', pins: ['VCC', 'GND', 'SDA', 'SCL'], re: ['hmc5883', 'компас'] },
     { id: 'oled', title: 'OLED SSD1306', pins: ['GND', 'VCC', 'SCL', 'SDA'], re: ['oled', 'ssd1306'] },
-    { id: 'lcd1602', title: 'ЖК LCD 20×4 синий + I2C (4 вывода)', pins: ['GND', 'VCC', 'SDA', 'SCL'], re: ['lcd1602', 'жк-экран', 'lcd', '20×4', '20x4', '2004'] },
+    { id: 'lcd1602', title: 'ЖК LCD 16×2 синий + I2C (4 вывода)', pins: ['GND', 'VCC', 'SDA', 'SCL'], re: ['lcd1602', 'жк-экран', 'lcd', '16×2', '16x2', '1602'] },
     { id: 'tm1637', title: '7-сегмент TM1637', pins: ['VCC', 'GND', 'DIO', 'CLK'], re: ['tm1637', '7-сегмент'] },
     { id: 'seg7_3641as', title: '7-сегмент 3641AS (4 разряда, 12 ног)', pins: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], re: ['3641as', '3641'] },
     { id: 'max7219', title: 'Матрица 8×8 + MAX7219', pins: ['VCC', 'GND', 'DIN', 'CS', 'CLK'], re: ['max7219'] },
@@ -673,7 +673,7 @@
       '<tr><td>DHT11/22</td><td>Adafruit DHT + Adafruit Unified Sensor</td></tr>' +
       '<tr><td>BME280 / BMP280</td><td>Adafruit BME280 (+ Adafruit Unified Sensor)</td></tr>' +
       '<tr><td>OLED SSD1306</td><td>Adafruit SSD1306 + Adafruit GFX</td></tr>' +
-      '<tr><td>LCD 20×4 (I2C, 0x27)</td><td>LiquidCrystal_I2C</td></tr>' +
+      '<tr><td>LCD 16×2 (I2C, 0x27)</td><td>LiquidCrystal_I2C</td></tr>' +
       '<tr><td>VL53L0X</td><td>Adafruit VL53L0X</td></tr>' +
       '<tr><td>MPU6050</td><td>Adafruit MPU6050</td></tr>' +
       '<tr><td>WS2812</td><td>Adafruit NeoPixel / FastLED</td></tr>' +

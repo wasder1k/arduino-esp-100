@@ -4,7 +4,7 @@
 window.COURSE_PHOTOS = {
   board: {
     esp8266: {
-      top: { src: 'assets/img/nodemcu-top.jpg', w: 212, h: 425, pins: {} },
+      top: { src: 'assets/img/nodemcu-top.jpg', w: 425, h: 425, pins: {} },
       bottom: { src: 'assets/img/nodemcu-bottom.jpg', w: 212, h: 425, pins: {} }
     }
   },
@@ -18,15 +18,15 @@ window.COURSE_PHOTOS = {
     sg90: { src: 'assets/img/sg90.jpg', w: 424, h: 425, pins: {} },
     ir_obstacle: { src: 'assets/img/ir_obstacle.jpg', w: 425, h: 425, pins: {} },
     seg7_3641as: { src: 'assets/img/seg7_3641as.jpg', w: 554, h: 443, pins: {} },
-    lcd1602: { src: 'assets/img/lcd2004.jpg', w: 554, h: 554, pins: {} },
+    lcd1602: { src: 'assets/img/lcd1602.jpg', w: 425, h: 425, pins: {} },
     led: { src: 'assets/img/led.jpg', w: 425, h: 422, pins: {} },
     resistor: { src: 'assets/img/resistor.jpg', w: 425, h: 421, pins: {} },
     capacitor: { src: 'assets/img/capacitor.jpg', w: 425, h: 425, pins: {} }
   },
   credits: [
-    { what: 'ESP8266 NodeMCU (сверху/снизу)', author: 'фото пользователя', license: 'личное использование', source: '' },
+    { what: 'ESP8266 NodeMCU LoLin V3 (сверху/снизу)', author: 'фото пользователя', license: 'личное использование', source: '' },
     { what: 'ESP32-S3 (сверху/снизу)', author: 'фото пользователя', license: 'личное использование', source: '' },
-    { what: 'LCD 20×4 + I2C', author: 'фото пользователя', license: 'личное использование', source: '' },
+    { what: 'LCD 16×2 + I2C', author: 'фото пользователя', license: 'личное использование', source: '' },
     { what: 'Матрица 8×8 (голая)', author: 'фото пользователя', license: 'личное использование', source: '' },
     { what: 'SG90 серва', author: 'фото пользователя', license: 'личное использование', source: '' },
     { what: 'LM393 IR датчик препятствия', author: 'фото пользователя', license: 'личное использование', source: '' },
