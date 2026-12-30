@@ -405,6 +405,55 @@ a { color: var(--blue); }
   line-height: 1; margin-bottom: 10px;
 }
 
+/* простыми словами */
+.simple-box { background: var(--green-soft); }
+.simple-box h4 { color: var(--green); }
+.simple-box p { font-size: 15px; }
+
+/* кликабельные термины */
+.term {
+  border-bottom: 1.5px dashed var(--accent);
+  cursor: help;
+  color: inherit;
+}
+.term:hover, .term:focus { background: var(--accent-soft); outline: none; }
+
+.term-pop {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  z-index: 80;
+  width: min(580px, calc(100% - 24px));
+  background: var(--panel);
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 6px 6px 0 rgba(28,27,22,.25);
+  padding: 14px 40px 14px 16px;
+}
+.term-pop[hidden] { display: none; }
+.term-pop b {
+  display: block; font-family: var(--mono); font-size: 13px;
+  letter-spacing: .04em; margin-bottom: 4px; color: var(--accent);
+}
+.term-pop p { margin: 0; font-size: 14px; }
+.term-pop-close {
+  position: absolute; top: 8px; right: 8px;
+  padding: 2px 7px; border-radius: 5px;
+  border: 1.5px solid var(--line); background: var(--panel-2);
+  font-size: 12px; cursor: pointer; color: var(--muted);
+}
+.term-pop-close:hover { color: var(--ink); border-color: var(--line-2); }
+
+/* словарь в справочнике */
+.gloss-list { display: grid; gap: 0; margin-top: 4px; }
+.gloss-item {
+  display: grid; grid-template-columns: 190px 1fr; gap: 12px;
+  padding: 7px 0; border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.gloss-item b { font-family: var(--mono); font-size: 12.5px; }
+@media (max-width: 640px) {
+  .gloss-item { grid-template-columns: 1fr; gap: 2px; }
+}
+
 /* справочник */
 .ref {
   max-width: 880px; margin: 0 auto;

@@ -29,6 +29,41 @@
   const boardNames = Object.fromEntries(DATA.boards.map(b => [b.id, b.name]));
   const sensorName = id => (DATA.sensors.find(s => s.id === id) || { name: id }).name;
 
+  // ---------- простые объяснения и словарь терминов ----------
+
+  const EXTRAS = window.COURSE_EXTRAS || { simple: {}, glossary: [] };
+  const GLOSSARY = EXTRAS.glossary || [];
+  const GLOSS_BY_LOWER = {};
+  const ALL_FORMS = [];
+  GLOSSARY.forEach(g => {
+    (g.forms || [g.term]).forEach(f => {
+      GLOSS_BY_LOWER[f.toLowerCase()] = g;
+      ALL_FORMS.push(f);
+    });
+  });
+  ALL_FORMS.sort((a, b) => b.length - a.length);
+  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const TERM_RE = ALL_FORMS.length
+    ? new RegExp('(?<![\\p{L}\\p{N}_])(' + ALL_FORMS.map(reEsc).join('|') + ')(?![\\p{L}\\p{N}_])', 'giu')
+    : null;
+
+  // Экранирует текст и оборачивает найденные термины в кликабельные <span class="term">.
+  function linkTerms(text) {
+    if (text == null) return '';
+    if (!TERM_RE) return esc(text);
+    let out = '', last = 0, m;
+    TERM_RE.lastIndex = 0;
+    while ((m = TERM_RE.exec(text))) {
+      out += esc(text.slice(last, m.index));
+      const g = GLOSS_BY_LOWER[m[1].toLowerCase()];
+      if (g) out += '<span class="term" tabindex="0" role="button" data-term="' + esc(g.term) + '">' + esc(m[1]) + '</span>';
+      else out += esc(m[1]);
+      last = m.index + m[0].length;
+    }
+    out += esc(text.slice(last));
+    return out;
+  }
+
   const fmt = s => {
     const m = Math.floor(s / 60), x = Math.floor(s % 60);
     return (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x;
@@ -236,7 +271,12 @@
     html += chipsHTML(day);
     html += '</div>';
 
-    html += '<div class="section"><h4>Теория</h4><p class="theory">' + esc(day.th) + '</p></div>';
+    const simple = (EXTRAS.simple || {})[day.d];
+    if (simple) {
+      html += '<div class="section simple-box"><h4>Простыми словами</h4><p>' + linkTerms(simple) + '</p></div>';
+    }
+
+    html += '<div class="section"><h4>Как это работает</h4><p class="theory">' + linkTerms(day.th) + '</p></div>';
 
     if (day.w || day.comp) {
       html += '<div class="section"><h4>Макетная плата · схема</h4><div class="bb-wrap">' + breadboardSVG(day, state.board) + '</div>';
@@ -255,16 +295,16 @@
     html += '<div class="section"><h4>Шаги · сделай сам</h4><ol class="steps">';
     day.st.forEach((st, i) => {
       const on = !!steps[i];
-      html += '<li><label class="step"><input type="checkbox" data-step="' + i + '"' + (on ? ' checked' : '') + '><span>' + esc(st) + '</span></label></li>';
+      html += '<li><label class="step"><input type="checkbox" data-step="' + i + '"' + (on ? ' checked' : '') + '><span>' + linkTerms(st) + '</span></label></li>';
     });
     html += '</ol></div>';
 
     if (day.task) {
-      html += '<div class="section"><h4>Задача дня</h4><div class="task-box">' + esc(day.task) + '</div></div>';
+      html += '<div class="section"><h4>Задача дня</h4><div class="task-box">' + linkTerms(day.task) + '</div></div>';
     }
 
     if (day.quiz) {
-      html += '<div class="section"><h4>Самопроверка</h4><details class="quiz"><summary><span><b>' + esc(day.quiz.q) + '</b></span></summary><div class="quiz-answer">' + esc(day.quiz.a) + '</div></details></div>';
+      html += '<div class="section"><h4>Самопроверка</h4><details class="quiz"><summary><span><b>' + linkTerms(day.quiz.q) + '</b></span></summary><div class="quiz-answer">' + linkTerms(day.quiz.a) + '</div></details></div>';
     }
 
     if (done) {
@@ -370,6 +410,10 @@
       '<li>Сканер I2C: перебрать адреса 8..127 через <code>Wire.beginTransmission</code>.</li>' +
       '<li>Нагрузка flash: смотреть вывод сборки «Sketch uses … bytes» и «Global variables use …».</li>' +
       '</ul>' +
+
+      '<h3>Словарь терминов</h3>' +
+      '<p class="muted">Все слова, которые встречаются в курсе — простыми словами. В тексте дня они подчёркнуты: нажми на слово и увидишь объяснение.</p>' +
+      '<div class="gloss-list">' + GLOSSARY.map(g => '<div class="gloss-item"><b>' + esc(g.term) + '</b><span>' + esc(g.def) + '</span></div>').join('') + '</div>' +
       '</section>';
   }
 
@@ -514,6 +558,32 @@
 
   function openKit() { renderKit(); el('kit-modal').hidden = false; }
   function closeKit() { el('kit-modal').hidden = true; }
+
+  // ---------- всплывашка «объяснение термина» ----------
+
+  function showTerm(termName) {
+    const g = GLOSSARY.find(x => x.term === termName);
+    if (!g) return;
+    el('term-pop-title').textContent = g.term;
+    el('term-pop-body').textContent = g.def;
+    el('term-pop').hidden = false;
+  }
+  function hideTerm() { el('term-pop').hidden = true; }
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest ? e.target.closest('.term') : null;
+    if (t) { e.preventDefault(); showTerm(t.dataset.term); return; }
+    if (el('term-pop').hidden) return;
+    if (!e.target.closest || !e.target.closest('#term-pop')) hideTerm();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') hideTerm();
+    const a = document.activeElement;
+    if (a && a.classList && a.classList.contains('term') && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault(); showTerm(a.dataset.term);
+    }
+  });
+  el('term-pop-close').addEventListener('click', (e) => { e.stopPropagation(); hideTerm(); });
 
   // ---------- вкладки ----------
 
