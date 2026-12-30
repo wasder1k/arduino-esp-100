@@ -65,6 +65,7 @@ arduino-esp-100/
 
 | Дата | Коммит | Что изменилось |
 |------|--------|----------------|
+| 2026-12-30 | 883ca6c | фото пользователя: MAX7219 (лицо/оборот), RC522 с картой и брелоком, реле JQC-3FF-S-Z (лицо), LM393 (оборот); создан PROJECT_STATE.md (assets/img, photos.js, PROJECT_STATE.md) |
 | 2026-12-30 | 05b597b | фото пользователя Nano, TTP223; в каталог/комплект/photos.js добавлены INMP441 и TFT 1.8" SPI 128×160 |
 | 2026-12-30 | 4ec1ebb | LCD 16×2 (0x27) вместо 20×4; фото NodeMCU LoLin V3, ESP32-S3, LCD 16×2 (assets/img, course-data.js, simple-data.js, app.js, photos.js) |
 | 2026-12-30 | 10f40ff | фото пользователя: NodeMCU (верх/низ), ESP32-S3, LCD, 8×8, SG90, LM393, 3641AS, LED, резисторы, конденсаторы, макетка (assets/img, photos.js) |
