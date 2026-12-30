@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ардуино ESP — 100 дней</title>
-  <meta name="description" content="Практический курс Arduino и ESP32/ESP8266 на 100 дней: схемы на макетной плате, датчики, WiFi, MQTT, OTA.">
+  <title>ESP8266 · 100 дней — Arduino-прошивки своими руками</title>
+  <meta name="description" content="Курс Arduino/ESP8266 на 100 дней для тех, кто уже делал проекты с ИИ-кодом: схемы на макетной плате, датчики, WiFi, MQTT, OTA, отладка.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -12,10 +12,15 @@
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">▲</span>
       <div>
-        <b>АРДУИНО · ESP</b>
-        <small>100 дней · от мигания до OTA</small>
+        <b>ESP8266 · 100 ДНЕЙ</b>
+        <small>от ИИ-кода к своим прошивкам</small>
       </div>
     </div>
+
+    <nav class="tabs" aria-label="Разделы">
+      <button type="button" class="tab" data-view="course" aria-pressed="true">Курс</button>
+      <button type="button" class="tab" data-view="ref" aria-pressed="false">Справочник</button>
+    </nav>
 
     <div class="top-progress">
       <div class="top-progress-row">
@@ -30,7 +35,7 @@
     </div>
   </header>
 
-  <div class="layout">
+  <div class="layout" id="layout">
     <aside class="sidebar" id="sidebar" aria-label="Программа курса"></aside>
     <main class="main" id="main"></main>
   </div>
