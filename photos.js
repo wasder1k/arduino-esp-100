@@ -1,22 +1,22 @@
 // Реальные фото плат и модулей + координаты пинов для кружков.
 // Координаты — в пикселях исходного фото (x, y), кружки рисуются SVG-оверлеем.
-// Пока фото не загружены (запись = null), сайт показывает векторные рисунки.
+// Если pins пустой — фото показывается без кружков (разметка ещё не сделана).
 window.COURSE_PHOTOS = {
   board: {
     esp8266: {
-      // Пример записи:
-      // { src: 'assets/img/nodemcu-top.jpg', w: 1200, h: 800, r: 30,
-      //   pins: { A0: [x, y], GND: [x, y], ... } }
-      top: null,
+      top: { src: 'assets/img/nodemcu-top.jpg', w: 1100, h: 644, pins: {} },
       bottom: null
     }
   },
   modules: {
-    // dht22: { src: 'assets/img/dht22.jpg', w: 1200, h: 800, r: 30,
-    //          pins: { VCC: [x, y], DATA: [x, y], GND: [x, y] } }
+    dht11: { src: 'assets/img/dht11.jpg', w: 1100, h: 1100, pins: {} },
+    rc522: { src: 'assets/img/rc522.jpg', w: 1063, h: 1063, pins: {} },
+    touch_ttp223: { src: 'assets/img/ttp223.jpg', w: 400, h: 400, pins: {} }
   },
   credits: [
-    // { what: 'NodeMCU ESP8266, вид сверху', author: 'Автор', license: 'CC BY-SA 4.0',
-    //   source: 'https://commons.wikimedia.org/…' }
+    { what: 'ESP8266 NodeMCU (вид сверху)', author: 'iotdunia.com', license: 'открытый веб, личное использование', source: 'https://iotdunia.com/' },
+    { what: 'DHT11 модуль', author: 'фото из открытых источников (Яндекс.Маркет)', license: 'личное использование', source: 'https://market.yandex.ru/' },
+    { what: 'RFID-RC522', author: 'iarduino.ru', license: 'личное использование', source: 'https://iarduino.ru/shop/Expansion-payments/rfid-modul-rc522.html' },
+    { what: 'TTP223 датчик касания', author: 'фото из открытых источников (Яндекс.Маркет)', license: 'личное использование', source: 'https://market.yandex.ru/' }
   ]
 };

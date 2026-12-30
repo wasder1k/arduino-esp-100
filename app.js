@@ -3,6 +3,8 @@
 
   const DATA = window.COURSE_DATA;
   const KEY = 'arduino100_v2';
+  // Твой набор: с него стартует «Мой комплект» (и он же дописывается к уже сохранённому).
+  const DEFAULT_KIT = ['lcd1602', 'rc522', 'touch_ttp223', 'relay', 'max7219', 'matrix8x8', 'seg7_3641as', 'sg90', 'dht11', 'led', 'capacitor', 'resistor', 'button', 'breadboard', 'ir_obstacle'];
   const state = load();
 
   function load() {
@@ -14,10 +16,14 @@
         if (!s.board) s.board = 'esp8266';
         if (!s.boardView) s.boardView = 'top';
         if (s.refPin == null) s.refPin = '';
+        if (!s.kitSeeded) {
+          s.kit = Array.from(new Set((s.kit || []).concat(DEFAULT_KIT)));
+          s.kitSeeded = true;
+        }
         return s;
       }
     } catch (e) {}
-    return { done: {}, started: {}, current: 1, kit: [], board: 'esp8266', steps: {}, view: 'course', boardView: 'top', refPin: '' };
+    return { done: {}, started: {}, current: 1, kit: DEFAULT_KIT.slice(), kitSeeded: true, board: 'esp8266', steps: {}, view: 'course', boardView: 'top', refPin: '' };
   }
 
   function save() {
@@ -319,6 +325,7 @@
     { id: 'diode', title: 'Диод', pins: ['A', 'K'], re: ['диод'], rx: /(?<![а-яёa-z])диод/i },
     { id: 'capacitor', title: 'Конденсатор', pins: ['+', '−'], re: ['конденсатор', 'мкф'] },
     { id: 'button', title: 'Кнопка / тумблер', pins: ['1', '2'], re: ['кнопк', 'тумблер'] },
+    { id: 'touch_ttp223', title: 'Датчик касания TTP223', pins: ['VCC', 'GND', 'I/O'], re: ['ttp223', 'касан'] },
     { id: 'potentiometer', title: 'Потенциометр', pins: ['VCC', 'WIP', 'GND'], re: ['потенциометр'] },
     { id: 'ldr', title: 'Фоторезистор (LDR)', pins: ['1', '2'], re: ['фоторезистор', 'ldr'] },
     { id: 'ky018', title: 'Микрофонный модуль', pins: ['VCC', 'GND', 'OUT'], re: ['микрофон', 'ky-018', 'max9814'] },
@@ -341,27 +348,37 @@
     { id: 'hc_sr04', title: 'HC-SR04 (ультразвук)', pins: ['VCC', 'TRIG', 'ECHO', 'GND'], re: ['hc-sr04', 'ультразвук', 'ультразвуков'] },
     { id: 'vl53l0x', title: 'VL53L0X (ToF)', pins: ['VCC', 'GND', 'SDA', 'SCL'], re: ['vl53l0x', 'tof'] },
     { id: 'pir', title: 'PIR HC-SR501', pins: ['VCC', 'OUT', 'GND'], re: ['pir', 'hc-sr501', 'sr501'] },
-    { id: 'ir_obstacle', title: 'IR-датчик препятствия', pins: ['VCC', 'GND', 'OUT'], re: ['ir-датчик', 'датчик препятствия'] },
+    { id: 'ir_obstacle', title: 'IR-датчик препятствия LM393', pins: ['VCC', 'GND', 'OUT'], re: ['ir-датчик', 'датчик препятствия', 'lm393'] },
     { id: 'ir_receiver', title: 'ИК-приёмник + пульт', pins: ['VCC', 'GND', 'OUT'], re: ['ик-приёмник', 'ик-приемник', 'irremote', 'пульт'] },
     { id: 'mpu6050', title: 'MPU6050', pins: ['VCC', 'GND', 'SDA', 'SCL'], re: ['mpu6050', 'акселерометр', 'гироскоп'] },
     { id: 'hmc5883', title: 'HMC5883L (компас)', pins: ['VCC', 'GND', 'SDA', 'SCL'], re: ['hmc5883', 'компас'] },
     { id: 'oled', title: 'OLED SSD1306', pins: ['GND', 'VCC', 'SCL', 'SDA'], re: ['oled', 'ssd1306'] },
-    { id: 'lcd1602', title: 'LCD1602 + I2C', pins: ['GND', 'VCC', 'SDA', 'SCL'], re: ['lcd1602', 'жк-экран', 'lcd'] },
+    { id: 'lcd1602', title: 'ЖК LCD 20×4 синий + I2C (4 вывода)', pins: ['GND', 'VCC', 'SDA', 'SCL'], re: ['lcd1602', 'жк-экран', 'lcd', '20×4', '20x4', '2004'] },
     { id: 'tm1637', title: '7-сегмент TM1637', pins: ['VCC', 'GND', 'DIO', 'CLK'], re: ['tm1637', '7-сегмент'] },
+    { id: 'seg7_3641as', title: '7-сегмент 3641AS (4 разряда, 12 ног)', pins: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], re: ['3641as', '3641'] },
+    { id: 'max7219', title: 'Матрица 8×8 + MAX7219', pins: ['VCC', 'GND', 'DIN', 'CS', 'CLK'], re: ['max7219'] },
+    { id: 'matrix8x8', title: 'Матрица 8×8 (голая)', pins: ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8'], re: ['8×8', '8x8', 'матриц'] },
     { id: 'ws2812', title: 'WS2812 / NeoPixel', pins: ['5V', 'GND', 'DIN'], re: ['ws2812', 'neopixel', 'адресная лента', 'лент'] },
     { id: 'rgb_led', title: 'RGB-светодиод', pins: ['R', 'G', 'B', 'GND'], re: ['rgb'] },
     { id: 'buzzer', title: 'Зуммер', pins: ['+', '−'], re: ['зуммер', 'пищалк'] },
     { id: 'sg90', title: 'Сервопривод SG90', pins: ['GND', 'VCC', 'SIG'], re: ['sg90', 'серва', 'сервопривод'] },
     { id: 'stepper', title: '28BYJ-48 + ULN2003', pins: ['IN1', 'IN2', 'IN3', 'IN4', '+', '−'], re: ['28byj', 'uln2003', 'шагов'] },
     { id: 'l298n', title: 'L298N + мотор', pins: ['ENA', 'IN1', 'IN2', 'IN3', 'IN4', 'ENB', '12V', 'GND'], re: ['l298n'] },
-    { id: 'relay', title: 'Реле-модуль', pins: ['VCC', 'GND', 'IN', 'NO', 'COM', 'NC'], re: ['реле'] },
+    { id: 'relay', title: 'Реле JQC-3FF-S-Z', pins: ['VCC', 'GND', 'IN', 'NO', 'COM', 'NC'], re: ['реле'] },
     { id: 'sd_card', title: 'SD-карта (SPI)', pins: ['VCC', 'GND', 'CS', 'MOSI', 'MISO', 'SCK'], re: ['sd-карт', 'sd карт', 'microsd'] },
+    { id: 'rc522', title: 'RFID-RC522 (+ карта и брелок)', pins: ['SDA', 'SCK', 'MOSI', 'MISO', 'IRQ', 'GND', 'RST', '3.3V'], re: ['rc522', 'rfid'] },
     { id: 'rtc', title: 'RTC DS3231', pins: ['VCC', 'GND', 'SDA', 'SCL'], re: ['ds3231', 'rtc'] },
     { id: 'nrf24', title: 'NRF24L01', pins: ['VCC', 'GND', 'CSN', 'CE', 'MOSI', 'MISO', 'SCK'], re: ['nrf24'] },
     { id: 'hc05', title: 'HC-05 / HC-06 (Bluetooth)', pins: ['VCC', 'GND', 'TX', 'RX'], re: ['hc-05', 'hc-06'] },
     { id: 'level_shifter', title: 'Преобразователь уровней', pins: ['LV', 'HV', 'GND', 'IN', 'OUT'], re: ['преобразователь уровней', 'level shifter', 'сдвиг уровней'] },
     { id: 'battery', title: '18650 + TP4056', pins: ['B+', 'B−', 'OUT+', 'OUT−'], re: ['18650', 'tp4056', 'аккумулятор', 'батаре'] }
   ];
+
+  // Твои модули, которые логично показать в конкретных этапах (даже если в тексте их нет).
+  const STAGE_EXTRAS = {
+    11: ['touch_ttp223'], 27: ['seg7_3641as', 'max7219', 'matrix8x8'], 28: ['lcd1602'],
+    54: ['max7219'], 59: ['touch_ttp223'], 65: ['rc522'], 66: ['rc522']
+  };
 
   function moduleSVG(title, pins) {
     const n = pins.length;
@@ -424,6 +441,7 @@
     MODULE_INFO.forEach(info => {
       if (info.rx ? info.rx.test(low) : info.re.some(p => low.indexOf(p) !== -1)) push(info);
     });
+    (STAGE_EXTRAS[day.d] || []).forEach(id => push(MODULE_INFO.find(m => m.id === id)));
     return out;
   }
 
@@ -443,14 +461,14 @@
         '<button type="button" class="view-btn' + (view === 'bottom' ? ' on' : '') + '" data-board-view="bottom">снизу</button>' +
         '</span></div><div class="hw-svg">' + (bPhoto ? photoOverlay(bPhoto, pins) : boardSVG(view, pins)) + '</div>' +
         '<p class="bb-caption">' + (pins.length
-          ? 'В этапе упоминаются пины: ' + pins.map(esc).join(', ') + '. Они обведены на плате.' + (bPhoto ? '' : ' Жёлтые — пины загрузки (D3/D4/D8), серые — заняты flash.')
+          ? 'В этапе упоминаются пины: ' + pins.map(esc).join(', ') + (bPhoto ? (bPhoto.pins && Object.keys(bPhoto.pins).length ? '. Обведённые — на фото.' : '. Фото добавлено, кружки пока не размечены.') : '. Они обведены на схеме. Жёлтые — пины загрузки (D3/D4/D8), серые — заняты flash.')
           : 'Конкретные пины в этапе не упоминаются.') + '</p></div>';
     }
     mods.forEach(info => {
       const mPhoto = PHOTOS.modules && PHOTOS.modules[info.id];
       html += '<div class="hw-card' + (mPhoto ? ' photo' : '') + '"><div class="hw-head"><span>' + esc(info.title) + '</span></div>' +
         '<div class="hw-svg">' + (mPhoto ? photoOverlay(mPhoto) : moduleSVG(info.title, info.pins)) + '</div>' +
-        '<p class="bb-caption">Пины: ' + info.pins.map(esc).join(', ') + ' — обведены.</p></div>';
+        '<p class="bb-caption">Пины: ' + info.pins.map(esc).join(', ') + (mPhoto ? (mPhoto.pins && Object.keys(mPhoto.pins).length ? ' — обведены на фото.' : ' — фото добавлено, кружки пока не размечены.') : ' — обведены на схеме.') + '</p></div>';
     });
     html += '</div>';
     if (!is8266) html += '<p class="bb-caption">Вид платы показан для ESP8266 — основной платы курса.</p>';
@@ -655,7 +673,7 @@
       '<tr><td>DHT11/22</td><td>Adafruit DHT + Adafruit Unified Sensor</td></tr>' +
       '<tr><td>BME280 / BMP280</td><td>Adafruit BME280 (+ Adafruit Unified Sensor)</td></tr>' +
       '<tr><td>OLED SSD1306</td><td>Adafruit SSD1306 + Adafruit GFX</td></tr>' +
-      '<tr><td>LCD1602 I2C</td><td>LiquidCrystal_I2C</td></tr>' +
+      '<tr><td>LCD 20×4 (I2C, 0x27)</td><td>LiquidCrystal_I2C</td></tr>' +
       '<tr><td>VL53L0X</td><td>Adafruit VL53L0X</td></tr>' +
       '<tr><td>MPU6050</td><td>Adafruit MPU6050</td></tr>' +
       '<tr><td>WS2812</td><td>Adafruit NeoPixel / FastLED</td></tr>' +
