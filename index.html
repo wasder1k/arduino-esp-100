@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ESP8266 · 100 дней — Arduino-прошивки своими руками</title>
-  <meta name="description" content="Курс Arduino/ESP8266 на 100 дней для тех, кто уже делал проекты с ИИ-кодом: схемы на макетной плате, датчики, WiFi, MQTT, OTA, отладка.">
+  <title>ESP8266 · 100 этапов — Arduino-прошивки своими руками</title>
+  <meta name="description" content="Курс Arduino/ESP8266 на 100 этапов для тех, кто уже делал проекты с ИИ-кодом: схемы на макетной плате, датчики, WiFi, MQTT, OTA, отладка.">
   <link rel="stylesheet" href="styles.css">
+  <script>try{var t=localStorage.getItem('arduino100_theme');document.documentElement.dataset.theme=(t==='light'?'light':'dark');}catch(e){}</script>
 </head>
 <body>
   <header class="top">
@@ -31,6 +32,7 @@
     </div>
 
     <div class="top-actions">
+      <button type="button" class="btn ghost" id="btn-theme" aria-label="Переключить тему" title="Тёмная / светлая тема">☀</button>
       <button type="button" class="btn ghost" id="btn-kit">Мой комплект <b id="kit-count">0</b></button>
     </div>
   </header>

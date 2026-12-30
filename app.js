@@ -12,10 +12,12 @@
         const s = JSON.parse(raw);
         if (!s.view) s.view = 'course';
         if (!s.board) s.board = 'esp8266';
+        if (!s.boardView) s.boardView = 'top';
+        if (s.refPin == null) s.refPin = '';
         return s;
       }
     } catch (e) {}
-    return { done: {}, started: {}, current: 1, kit: [], board: 'esp8266', steps: {}, view: 'course' };
+    return { done: {}, started: {}, current: 1, kit: [], board: 'esp8266', steps: {}, view: 'course', boardView: 'top', refPin: '' };
   }
 
   function save() {
@@ -209,6 +211,233 @@
       '</svg>';
   }
 
+  // ---------- плата NodeMCU (вид сверху/снизу) и модуль с обводкой пинов ----------
+
+  const NODEMCU_J1 = ['A0', 'RSV', 'RSV', 'SD3', 'SD2', 'SD1', 'CMD', 'SD0', 'CLK', 'GND', '3V3', 'EN', 'RST', 'GND', 'VIN'];
+  const NODEMCU_J2 = ['D0', 'D1', 'D2', 'D3', 'D4', '3V3', 'GND', 'D5', 'D6', 'D7', 'D8', 'RX', 'TX', 'GND', '3V3'];
+  const PIN_SUB = { D0: 'IO16', D1: 'IO5', D2: 'IO4', D3: 'IO0', D4: 'IO2', D5: 'IO14', D6: 'IO12', D7: 'IO13', D8: 'IO15', RX: 'IO3', TX: 'IO1', SD3: 'IO10', SD2: 'IO9', SD1: 'IO8', CMD: 'IO11', SD0: 'IO7', CLK: 'IO6' };
+  const BOOT_PINS = ['D3', 'D4', 'D8'];
+  const FLASH_PINS = ['SD3', 'SD2', 'SD1', 'CMD', 'SD0', 'CLK'];
+
+  function logicalToBoardLabels(logical) {
+    if (logical === '5V') return ['VIN'];
+    if (logical === 'SDA') return ['D2'];
+    if (logical === 'SCL') return ['D1'];
+    if (logical === 'MOSI') return ['D7'];
+    if (logical === 'MISO') return ['D6'];
+    if (logical === 'SCK') return ['D5'];
+    if (logical === 'CS') return ['D8'];
+    return [logical];
+  }
+
+  function boardHighlights(day) {
+    const out = [];
+    parseWiring(day.w).forEach(w => {
+      logicalToBoardLabels(w.board).forEach(l => { if (out.indexOf(l) === -1) out.push(l); });
+    });
+    return out;
+  }
+
+  function boardSVG(view, highlight) {
+    const left = view === 'bottom' ? NODEMCU_J2 : NODEMCU_J1;
+    const right = view === 'bottom' ? NODEMCU_J1 : NODEMCU_J2;
+    const hl = highlight || [];
+    const topY = 160, step = 31;
+
+    function colPins(names, x, side) {
+      let s = '';
+      names.forEach((name, i) => {
+        const y = topY + i * step;
+        const on = hl.indexOf(name) !== -1;
+        const flash = FLASH_PINS.indexOf(name) !== -1;
+        const boot = BOOT_PINS.indexOf(name) !== -1;
+        s += '<circle data-pin="' + name + '" cx="' + x + '" cy="' + y + '" r="6" class="bp-pad' + (flash ? ' bp-flash' : (boot ? ' bp-boot' : '')) + '"/>';
+        if (on) s += '<circle cx="' + x + '" cy="' + y + '" r="15" class="bp-ring"/>';
+        const tx = side === 'left' ? x - 24 : x + 24;
+        const anchor = side === 'left' ? 'end' : 'start';
+        s += '<text x="' + tx + '" y="' + (y + (PIN_SUB[name] ? -1 : 4)) + '" text-anchor="' + anchor + '" class="bp-lbl' + (on ? ' on' : '') + '">' + name + '</text>';
+        if (PIN_SUB[name]) s += '<text x="' + tx + '" y="' + (y + 12) + '" text-anchor="' + anchor + '" class="bp-sub' + (on ? ' on' : '') + '">' + PIN_SUB[name] + '</text>';
+      });
+      return s;
+    }
+
+    return '<svg viewBox="0 0 760 700" role="img" aria-label="Плата ESP8266 NodeMCU, ' + (view === 'bottom' ? 'вид снизу' : 'вид сверху') + '">' +
+      '<style>' +
+      '.bp-lbl{fill:#e9e4d4;font-family:ui-monospace,Consolas,monospace;font-size:15px;font-weight:700}' +
+      '.bp-sub{fill:#8f9682;font-family:ui-monospace,Consolas,monospace;font-size:10px}' +
+      '.bp-lbl.on{fill:#ff7a52}' +
+      '.bp-sub.on{fill:#ffb094}' +
+      '.bp-pad{fill:#d9a441;stroke:#7a5a1f;stroke-width:2}' +
+      '.bp-flash{fill:#5c6470;stroke:#3b414a}' +
+      '.bp-boot{fill:#e0a33c;stroke:#8a5c12}' +
+      '.bp-ring{fill:none;stroke:#ff5a2e;stroke-width:3.5}' +
+      '.bp-t{fill:#e9e4d4;font-family:ui-monospace,Consolas,monospace;font-size:16px;font-weight:700;letter-spacing:.04em}' +
+      '.bp-s{fill:#9aa28d;font-family:ui-monospace,Consolas,monospace;font-size:11px}' +
+      '.bp-chip{fill:#12141a;stroke:#2c323c;stroke-width:2}' +
+      '.bp-chip-t{fill:#c8cfd6;font-family:ui-monospace,Consolas,monospace;font-size:11px;text-anchor:middle}' +
+      '</style>' +
+      '<text x="380" y="22" text-anchor="middle" class="bp-s">' + (view === 'bottom' ? 'ВИД СНИЗУ · пины зеркально' : 'ВИД СВЕРХУ · антенна сверху, USB снизу') + '</text>' +
+      '<rect x="205" y="36" width="350" height="600" rx="18" fill="' + (view === 'bottom' ? '#17313c' : '#1b3a46') + '" stroke="#2f5a6b" stroke-width="2"/>' +
+      '<path d="M 280 58 H 470 M 280 70 V 110 M 300 70 V 110 M 320 70 V 110 M 340 70 V 110 M 360 70 V 110 M 380 70 V 110 M 400 70 V 110 M 420 70 V 110 M 440 70 V 110 M 470 70 V 110 M 280 110 H 470" stroke="#c9a24a" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+      '<text x="380" y="132" text-anchor="middle" class="bp-s">антенна WiFi</text>' +
+      '<rect x="250" y="142" width="260" height="178" rx="8" fill="#c7ced2" stroke="#8a949a" stroke-width="2"/>' +
+      '<text x="380" y="222" text-anchor="middle" class="bp-t" style="fill:#1c1b16">ESP-12E</text>' +
+      '<text x="380" y="246" text-anchor="middle" class="bp-s" style="fill:#3a3d3a">ESP8266EX</text>' +
+      '<rect x="252" y="590" width="46" height="26" rx="5" class="bp-chip"/><text x="275" y="608" class="bp-chip-t">FLASH</text>' +
+      '<rect x="252" y="552" width="46" height="26" rx="5" class="bp-chip"/><text x="275" y="570" class="bp-chip-t">RST</text>' +
+      '<rect x="458" y="520" width="58" height="58" rx="6" class="bp-chip"/><text x="487" y="554" class="bp-chip-t">CP2102</text>' +
+      '<rect x="466" y="444" width="42" height="42" rx="6" class="bp-chip"/><text x="487" y="470" class="bp-chip-t">LDO</text>' +
+      '<rect x="330" y="636" width="100" height="34" rx="8" fill="#b9c0c4" stroke="#7d858a" stroke-width="2"/>' +
+      '<text x="380" y="658" text-anchor="middle" class="bp-s" style="fill:#23262a;font-size:12px">USB</text>' +
+      colPins(left, 224, 'left') + colPins(right, 536, 'right') +
+      '</svg>';
+  }
+
+  // Какие модули/детали есть в курсе: название, пины для картинки и по каким словам узнаём упоминание.
+  const MODULE_INFO = [
+    { id: 'led', title: 'Светодиод + резистор', pins: ['+', '−'], re: ['светодиод', 'led'] },
+    { id: 'resistor', title: 'Резистор', pins: ['1', '2'], re: ['резистор'] },
+    { id: 'transistor', title: 'MOSFET / транзистор', pins: ['G', 'D', 'S'], re: ['mosfet', 'транзистор', 'полевик'] },
+    { id: 'diode', title: 'Диод', pins: ['A', 'K'], re: ['диод'], rx: /(?<![а-яёa-z])диод/i },
+    { id: 'capacitor', title: 'Конденсатор', pins: ['+', '−'], re: ['конденсатор', 'мкф'] },
+    { id: 'button', title: 'Кнопка / тумблер', pins: ['1', '2'], re: ['кнопк', 'тумблер'] },
+    { id: 'potentiometer', title: 'Потенциометр', pins: ['VCC', 'WIP', 'GND'], re: ['потенциометр'] },
+    { id: 'ldr', title: 'Фоторезистор (LDR)', pins: ['1', '2'], re: ['фоторезистор', 'ldr'] },
+    { id: 'ky018', title: 'Микрофонный модуль', pins: ['VCC', 'GND', 'OUT'], re: ['микрофон', 'ky-018', 'max9814'] },
+    { id: 'mq2', title: 'MQ-2 (дым, газ)', pins: ['VCC', 'GND', 'DO', 'AO'], re: ['mq-2', 'mq2'] },
+    { id: 'mq135', title: 'MQ-135 (воздух)', pins: ['VCC', 'GND', 'DO', 'AO'], re: ['mq-135', 'mq135'] },
+    { id: 'mq7', title: 'MQ-7 (CO)', pins: ['VCC', 'GND', 'DO', 'AO'], re: ['mq-7', 'mq7'] },
+    { id: 'soil', title: 'Датчик влажности почвы', pins: ['VCC', 'GND', 'AO', 'DO'], re: ['влажности почвы', 'датчик почвы', 'почвы'] },
+    { id: 'water_level', title: 'Датчик уровня воды', pins: ['VCC', 'GND', 'SIG'], re: ['уровня воды', 'уровень воды'] },
+    { id: 'flame', title: 'Датчик пламени', pins: ['VCC', 'GND', 'DO', 'AO'], re: ['пламен'] },
+    { id: 'hall', title: 'Датчик Холла', pins: ['VCC', 'GND', 'OUT'], re: ['холла'] },
+    { id: 'raindrop', title: 'Датчик дождя', pins: ['VCC', 'GND', 'DO', 'AO'], re: ['дожд'] },
+    { id: 'sw420', title: 'Датчик вибрации SW-420', pins: ['VCC', 'GND', 'DO'], re: ['sw-420', 'sw420', 'вибрац'] },
+    { id: 'ina219', title: 'INA219 (ток, напряжение)', pins: ['VCC', 'GND', 'SDA', 'SCL'], re: ['ina219'] },
+    { id: 'ds18b20', title: 'DS18B20', pins: ['VCC', 'DATA', 'GND'], re: ['ds18b20'] },
+    { id: 'dht11', title: 'DHT11', pins: ['VCC', 'DATA', 'GND'], re: ['dht11'] },
+    { id: 'dht22', title: 'DHT22 / AM2302', pins: ['VCC', 'DATA', 'GND'], re: ['dht22', 'am2302', 'dht '] },
+    { id: 'bme280', title: 'BME280', pins: ['VCC', 'GND', 'SDA', 'SCL'], re: ['bme280'] },
+    { id: 'bmp280', title: 'BMP280', pins: ['VCC', 'GND', 'SDA', 'SCL'], re: ['bmp280'] },
+    { id: 'sht31', title: 'SHT31', pins: ['VCC', 'GND', 'SDA', 'SCL'], re: ['sht31'] },
+    { id: 'hc_sr04', title: 'HC-SR04 (ультразвук)', pins: ['VCC', 'TRIG', 'ECHO', 'GND'], re: ['hc-sr04', 'ультразвук', 'ультразвуков'] },
+    { id: 'vl53l0x', title: 'VL53L0X (ToF)', pins: ['VCC', 'GND', 'SDA', 'SCL'], re: ['vl53l0x', 'tof'] },
+    { id: 'pir', title: 'PIR HC-SR501', pins: ['VCC', 'OUT', 'GND'], re: ['pir', 'hc-sr501', 'sr501'] },
+    { id: 'ir_obstacle', title: 'IR-датчик препятствия', pins: ['VCC', 'GND', 'OUT'], re: ['ir-датчик', 'датчик препятствия'] },
+    { id: 'ir_receiver', title: 'ИК-приёмник + пульт', pins: ['VCC', 'GND', 'OUT'], re: ['ик-приёмник', 'ик-приемник', 'irremote', 'пульт'] },
+    { id: 'mpu6050', title: 'MPU6050', pins: ['VCC', 'GND', 'SDA', 'SCL'], re: ['mpu6050', 'акселерометр', 'гироскоп'] },
+    { id: 'hmc5883', title: 'HMC5883L (компас)', pins: ['VCC', 'GND', 'SDA', 'SCL'], re: ['hmc5883', 'компас'] },
+    { id: 'oled', title: 'OLED SSD1306', pins: ['GND', 'VCC', 'SCL', 'SDA'], re: ['oled', 'ssd1306'] },
+    { id: 'lcd1602', title: 'LCD1602 + I2C', pins: ['GND', 'VCC', 'SDA', 'SCL'], re: ['lcd1602', 'жк-экран', 'lcd'] },
+    { id: 'tm1637', title: '7-сегмент TM1637', pins: ['VCC', 'GND', 'DIO', 'CLK'], re: ['tm1637', '7-сегмент'] },
+    { id: 'ws2812', title: 'WS2812 / NeoPixel', pins: ['5V', 'GND', 'DIN'], re: ['ws2812', 'neopixel', 'адресная лента', 'лент'] },
+    { id: 'rgb_led', title: 'RGB-светодиод', pins: ['R', 'G', 'B', 'GND'], re: ['rgb'] },
+    { id: 'buzzer', title: 'Зуммер', pins: ['+', '−'], re: ['зуммер', 'пищалк'] },
+    { id: 'sg90', title: 'Сервопривод SG90', pins: ['GND', 'VCC', 'SIG'], re: ['sg90', 'серва', 'сервопривод'] },
+    { id: 'stepper', title: '28BYJ-48 + ULN2003', pins: ['IN1', 'IN2', 'IN3', 'IN4', '+', '−'], re: ['28byj', 'uln2003', 'шагов'] },
+    { id: 'l298n', title: 'L298N + мотор', pins: ['ENA', 'IN1', 'IN2', 'IN3', 'IN4', 'ENB', '12V', 'GND'], re: ['l298n'] },
+    { id: 'relay', title: 'Реле-модуль', pins: ['VCC', 'GND', 'IN', 'NO', 'COM', 'NC'], re: ['реле'] },
+    { id: 'sd_card', title: 'SD-карта (SPI)', pins: ['VCC', 'GND', 'CS', 'MOSI', 'MISO', 'SCK'], re: ['sd-карт', 'sd карт', 'microsd'] },
+    { id: 'rtc', title: 'RTC DS3231', pins: ['VCC', 'GND', 'SDA', 'SCL'], re: ['ds3231', 'rtc'] },
+    { id: 'nrf24', title: 'NRF24L01', pins: ['VCC', 'GND', 'CSN', 'CE', 'MOSI', 'MISO', 'SCK'], re: ['nrf24'] },
+    { id: 'hc05', title: 'HC-05 / HC-06 (Bluetooth)', pins: ['VCC', 'GND', 'TX', 'RX'], re: ['hc-05', 'hc-06'] },
+    { id: 'level_shifter', title: 'Преобразователь уровней', pins: ['LV', 'HV', 'GND', 'IN', 'OUT'], re: ['преобразователь уровней', 'level shifter', 'сдвиг уровней'] },
+    { id: 'battery', title: '18650 + TP4056', pins: ['B+', 'B−', 'OUT+', 'OUT−'], re: ['18650', 'tp4056', 'аккумулятор', 'батаре'] }
+  ];
+
+  function moduleSVG(title, pins) {
+    const n = pins.length;
+    const x0 = 62, x1 = 298;
+    const stepX = n > 1 ? (x1 - x0) / (n - 1) : 0;
+    const small = n > 5;
+    let p = '';
+    pins.forEach((name, i) => {
+      const x = n > 1 ? x0 + i * stepX : 180;
+      p += '<circle cx="' + x + '" cy="212" r="9" class="md-pad"/>' +
+        '<circle cx="' + x + '" cy="212" r="16" class="md-ring"/>' +
+        '<text x="' + x + '" y="250" text-anchor="middle" class="md-lbl' + (small ? ' md-small' : '') + '">' + esc(name) + '</text>';
+    });
+    return '<svg viewBox="0 0 360 270" role="img" aria-label="Модуль ' + esc(title) + '">' +
+      '<style>' +
+      '.md-pcb{fill:#1e3f56;stroke:#35688a;stroke-width:2}' +
+      '.md-pad{fill:#d9a441;stroke:#7a5a1f;stroke-width:2}' +
+      '.md-ring{fill:none;stroke:#ff5a2e;stroke-width:3.5}' +
+      '.md-lbl{fill:#e9e4d4;font-family:ui-monospace,Consolas,monospace;font-size:12px;font-weight:700}' +
+      '.md-small{font-size:10px}' +
+      '.md-title{fill:#e9e4d4;font-family:ui-monospace,Consolas,monospace;font-size:14px;font-weight:700;text-anchor:middle}' +
+      '.md-sub{fill:#8f9682;font-family:ui-monospace,Consolas,monospace;font-size:10px;text-anchor:middle}' +
+      '</style>' +
+      '<text x="180" y="28" class="md-title">' + esc(title).slice(0, 34) + '</text>' +
+      '<rect x="36" y="62" width="288" height="146" rx="14" class="md-pcb"/>' +
+      '<text x="180" y="140" class="md-sub">пины модуля</text>' +
+      p +
+      '</svg>';
+  }
+
+  // --- что упоминается в тексте этапа ---
+
+  const PIN_MENTION_RE = /(?<![A-Za-z0-9])(D[0-8]|A0|3V3|GND|VIN|RST|EN|TX|RX)(?![A-Za-z0-9])/g;
+  const GPIO_TO_PIN = { 0: 'D3', 1: 'TX', 2: 'D4', 3: 'RX', 4: 'D2', 5: 'D1', 6: 'CLK', 7: 'SD0', 8: 'SD1', 9: 'SD2', 10: 'SD3', 11: 'CMD', 12: 'D6', 13: 'D7', 14: 'D5', 15: 'D8', 16: 'D0' };
+
+  function stageText(day) {
+    const parts = [day.t, day.g, day.th, day.task || '', day.code || '', day.comp || '', (EXTRAS.simple || {})[day.d] || ''];
+    (day.st || []).forEach(s => parts.push(s));
+    if (day.quiz) parts.push(day.quiz.q || '', day.quiz.a || '');
+    return parts.join('\n');
+  }
+
+  function mentionedPins(text, day) {
+    const out = [];
+    const add = p => { if (p && out.indexOf(p) === -1) out.push(p); };
+    let m;
+    PIN_MENTION_RE.lastIndex = 0;
+    while ((m = PIN_MENTION_RE.exec(text))) add(m[1]);
+    const gr = /GPIO\s?(\d{1,2})/g;
+    while ((m = gr.exec(text))) { const p = GPIO_TO_PIN[+m[1]]; if (p) add(p); }
+    boardHighlights(day).forEach(add);
+    return out;
+  }
+
+  function mentionedModules(text, day) {
+    const low = text.toLowerCase();
+    const out = [];
+    const push = info => { if (info && out.indexOf(info) === -1) out.push(info); };
+    (day.s || []).forEach(id => push(MODULE_INFO.find(m => m.id === id)));
+    MODULE_INFO.forEach(info => {
+      if (info.rx ? info.rx.test(low) : info.re.some(p => low.indexOf(p) !== -1)) push(info);
+    });
+    return out;
+  }
+
+  function hwGalleryHTML(day) {
+    const text = stageText(day);
+    const pins = mentionedPins(text, day);
+    const mods = mentionedModules(text, day);
+    const is8266 = state.board === 'esp8266';
+    if (!pins.length && !mods.length) return '';
+    const view = state.boardView === 'bottom' ? 'bottom' : 'top';
+    let html = '<div class="section"><h4>Плата и модули · пины на картинках</h4><div class="hw-grid">';
+    if (is8266) {
+      html += '<div class="hw-card">' +
+        '<div class="hw-head"><span>ESP8266 NodeMCU</span><span class="view-btns">' +
+        '<button type="button" class="view-btn' + (view === 'top' ? ' on' : '') + '" data-board-view="top">сверху</button>' +
+        '<button type="button" class="view-btn' + (view === 'bottom' ? ' on' : '') + '" data-board-view="bottom">снизу</button>' +
+        '</span></div><div class="hw-svg">' + boardSVG(view, pins) + '</div>' +
+        '<p class="bb-caption">' + (pins.length
+          ? 'В этапе упоминаются пины: ' + pins.map(esc).join(', ') + '. Они обведены на плате. Жёлтые — пины загрузки (D3/D4/D8), серые — заняты flash.'
+          : 'Конкретные пины в этапе не упоминаются.') + '</p></div>';
+    }
+    mods.forEach(info => {
+      html += '<div class="hw-card"><div class="hw-head"><span>' + esc(info.title) + '</span></div>' +
+        '<div class="hw-svg">' + moduleSVG(info.title, info.pins) + '</div>' +
+        '<p class="bb-caption">Пины: ' + info.pins.map(esc).join(', ') + ' — обведены.</p></div>';
+    });
+    html += '</div>';
+    if (!is8266) html += '<p class="bb-caption">Вид платы показан для ESP8266 — основной платы курса.</p>';
+    html += '</div>';
+    return html;
+  }
+
   // ---------- рендер ----------
 
   const el = id => document.getElementById(id);
@@ -258,14 +487,12 @@
     const done = !!state.done[day.d];
     const steps = stepsState(day);
     const checked = steps.filter(Boolean).length;
-    const elapsedS = elapsed(day);
-    const need = minNeeded(day);
-    const ready = checked === day.st.length && elapsedS >= need;
+    const ready = checked === day.st.length;
 
     let html = '';
     html += '<article class="day-card">';
     html += '<div class="day-top">';
-    html += '<div class="day-meta"><span>День <b>' + day.d + '</b> / 100</span><span class="dot">·</span><span>Фаза ' + (DATA.phases.find(p => p.days.includes(day)) || {}).id + '</span><span class="dot">·</span><span>' + day.min + ' мин минимум</span></div>';
+    html += '<div class="day-meta"><span>Этап <b>' + day.d + '</b> / 100</span><span class="dot">·</span><span>Фаза ' + (DATA.phases.find(p => p.days.includes(day)) || {}).id + '</span></div>';
     html += '<h1 class="day-title">' + esc(day.t) + '</h1>';
     html += '<p class="day-goal">' + esc(day.g) + '</p>';
     html += chipsHTML(day);
@@ -288,6 +515,8 @@
       html += '<p class="bb-caption">Провод из платы идёт в верхнюю половину макетки одного числового столбца, провод модуля — в ту же половину. Цвет = соединение. На ESP8266 подписи пинов даны как D-пин · GPIO.</p></div>';
     }
 
+    html += hwGalleryHTML(day);
+
     if (day.code) {
       html += '<div class="section"><h4>Код · основа</h4><div class="code-block"><button type="button" class="copy-btn" data-copy>копировать</button><pre>' + esc(day.code) + '</pre></div></div>';
     }
@@ -300,7 +529,7 @@
     html += '</ol></div>';
 
     if (day.task) {
-      html += '<div class="section"><h4>Задача дня</h4><div class="task-box">' + linkTerms(day.task) + '</div></div>';
+      html += '<div class="section"><h4>Задача этапа</h4><div class="task-box">' + linkTerms(day.task) + '</div></div>';
     }
 
     if (day.quiz) {
@@ -308,19 +537,16 @@
     }
 
     if (done) {
-      html += '<div class="finish"><div class="finish-left"><div class="day-done-note">✓ День пройден</div></div>';
-      html += '<div class="finish-hint">Потрачено времени: ' + fmt(elapsedS) + '. Следующий день открыт.</div>';
+      html += '<div class="finish"><div class="finish-left"><div class="day-done-note">✓ Этап пройден</div></div>';
+      html += '<div class="finish-hint">Следующий этап открыт.</div>';
       html += '<button type="button" class="btn ghost" id="btn-reopen">Открыть ещё раз</button></div>';
     } else {
       const missingSteps = day.st.length - checked;
-      const rem = Math.max(0, need - elapsedS);
       let hint;
-      if (missingSteps > 0) hint = 'Осталось сделать ' + missingSteps + ' шаг(ов).';
-      else if (rem > 0) hint = 'Осталось подождать ' + fmt(rem) + '.';
-      else hint = 'Можно завершить день.';
-      html += '<div class="finish"><div class="finish-left timer"><small>время в дне</small><b id="timer-val">' + fmt(elapsedS) + '</b></div>';
-      html += '<div class="finish-hint">' + esc(hint) + ' <span class="muted">· минимум ' + day.min + ' мин</span></div>';
-      html += '<button type="button" class="btn" id="btn-finish"' + (ready ? '' : ' disabled') + '>Завершить день</button></div>';
+      if (missingSteps > 0) hint = 'Отметь все шаги — осталось ' + missingSteps + '.';
+      else hint = 'Все шаги отмечены — можно завершить этап.';
+      html += '<div class="finish"><div class="finish-hint">' + esc(hint) + '</div>';
+      html += '<button type="button" class="btn" id="btn-finish"' + (ready ? '' : ' disabled') + '>Завершить этап</button></div>';
     }
 
     html += '</article>';
@@ -332,34 +558,54 @@
     return '<div class="locked-card">' +
       '<div class="big-num">' + (day.d < 10 ? '0' + day.d : day.d) + '</div>' +
       '<h2>' + esc(day.t) + '</h2>' +
-      '<p>День ' + day.d + ' открыт, когда пройдёшь день ' + prev + ' и отметишь его завершённым. Так курс не пройдёшь за пару часов — и это задумано.</p>' +
-      '<button type="button" class="btn ghost" id="btn-goto-prev" data-day="' + prev + '">Перейти к дню ' + prev + '</button>' +
+      '<p>Этап ' + day.d + ' откроется, когда завершишь этап ' + prev + '. Иди по порядку — так ничего не потеряется.</p>' +
+      '<button type="button" class="btn ghost" id="btn-goto-prev" data-day="' + prev + '">Перейти к этапу ' + prev + '</button>' +
       '</div>';
   }
 
   function refHTML() {
-    return '<section class="ref">' +
+    const pinRow = (pin, gpio, note) => {
+      const on = state.refPin === pin ? ' active' : '';
+      return '<tr class="pin-row' + on + '" data-pin="' + pin + '"><td><b>' + pin + '</b></td><td>' + gpio + '</td><td>' + note + '</td></tr>';
+    };
+    return '<section class="ref" id="ref-top">' +
       '<h2>Справочник</h2>' +
-      '<p class="ref-lead">Шпаргалки по ESP8266, отшельникам и грабли. Всё то, что хочется подсмотреть в середине дня.</p>' +
+      '<p class="ref-lead">Шпаргалки по ESP8266, отшельникам и грабли. Всё то, что хочется подсмотреть в середине этапа.</p>' +
+      '<nav class="ref-toc" aria-label="Разделы справочника">' +
+      '<a href="#sec-pins">Пины NodeMCU</a>' +
+      '<a href="#sec-boards">Платы</a>' +
+      '<a href="#sec-pitfalls">Грабли</a>' +
+      '<a href="#sec-libs">Библиотеки</a>' +
+      '<a href="#sec-esptool">Восстановление</a>' +
+      '<a href="#sec-checks">Быстрые проверки</a>' +
+      '<a href="#sec-gloss">Словарь терминов</a>' +
+      '</nav>' +
 
-      '<h3>Пины NodeMCU ESP8266</h3>' +
-      '<table>' +
+      '<h3 id="sec-pins">Пины NodeMCU ESP8266</h3>' +
+      '<div class="hw-card ref-board">' +
+      '<div class="hw-head"><span>ESP8266 NodeMCU</span><span class="hw-hint">нажми строку в таблице — пин обведётся</span></div>' +
+      '<div class="hw-svg">' + boardSVG('top', state.refPin ? [state.refPin] : []) + '</div>' +
+      '</div>' +
+      '<table class="pin-table">' +
       '<tr><th>Пин</th><th>GPIO</th><th>Особенность</th></tr>' +
-      '<tr><td>D0</td><td>GPIO16</td><td>Только для wake из deep sleep. Нет PWM/прерываний/INPUT_PULLUP.</td></tr>' +
-      '<tr><td>D1</td><td>GPIO5</td><td>SCL по умолчанию. Обычный GPIO, PWM, прерывания.</td></tr>' +
-      '<tr><td>D2</td><td>GPIO4</td><td>SDA по умолчанию. Обычный GPIO, PWM, прерывания.</td></tr>' +
-      '<tr><td>D3</td><td>GPIO0</td><td>Кнопка FLASH. При старте должен быть HIGH, иначе уйдёт в загрузчик.</td></tr>' +
-      '<tr><td>D4</td><td>GPIO2</td><td>Встроенный LED (активный LOW). При старте должен быть HIGH.</td></tr>' +
-      '<tr><td>D5</td><td>GPIO14</td><td>SPI SCK, обычный GPIO, PWM.</td></tr>' +
-      '<tr><td>D6</td><td>GPIO12</td><td>SPI MISO.</td></tr>' +
-      '<tr><td>D7</td><td>GPIO13</td><td>SPI MOSI.</td></tr>' +
-      '<tr><td>D8</td><td>GPIO15</td><td>SPI CS. При старте должен быть LOW.</td></tr>' +
-      '<tr><td>A0</td><td>ADC0</td><td>Аналог: сам чип 0..1 В; на плате NodeMCU через делитель ~0..3.2 В, analogRead 0..1023.</td></tr>' +
+      pinRow('D0', 'GPIO16', 'Только для wake из deep sleep. Нет PWM/прерываний/INPUT_PULLUP.') +
+      pinRow('D1', 'GPIO5', 'SCL по умолчанию. Обычный GPIO, PWM, прерывания.') +
+      pinRow('D2', 'GPIO4', 'SDA по умолчанию. Обычный GPIO, PWM, прерывания.') +
+      pinRow('D3', 'GPIO0', 'Кнопка FLASH. При старте должен быть HIGH, иначе уйдёт в загрузчик.') +
+      pinRow('D4', 'GPIO2', 'Встроенный LED (активный LOW). При старте должен быть HIGH.') +
+      pinRow('D5', 'GPIO14', 'SPI SCK, обычный GPIO, PWM.') +
+      pinRow('D6', 'GPIO12', 'SPI MISO.') +
+      pinRow('D7', 'GPIO13', 'SPI MOSI.') +
+      pinRow('D8', 'GPIO15', 'SPI CS. При старте должен быть LOW.') +
+      pinRow('A0', 'ADC0', 'Аналог: сам чип 0..1 В; на плате NodeMCU через делитель ~0..3.2 В, analogRead 0..1023.') +
+      pinRow('3V3', '— ', 'Выход 3.3 В стабилизатора (до ~600 мА).') +
+      pinRow('VIN', '— ', 'Вход 5 В (он же 5V от USB через диод).') +
+      pinRow('GND', '— ', 'Общий минус — соединяется со всеми устройствами.') +
       '<tr><td>—</td><td>GPIO6–11</td><td>Заняты flash — не использовать вообще.</td></tr>' +
       '</table>' +
       '<div class="warn">GPIO у ESP8266 не толерантны к 5 В. Всё, что приходит с 5-вольтовых датчиков, сначала пропускаем через делитель или level shifter.</div>' +
 
-      '<h3>Платы: сходства и различия</h3>' +
+      '<h3 id="sec-boards">Платы: сходства и различия</h3>' +
       '<table>' +
       '<tr><th>Плата</th><th>Логика</th><th>WiFi</th><th>АЦП</th><th>Когда брать</th></tr>' +
       '<tr><td>ESP8266 NodeMCU</td><td>3.3 В</td><td>есть</td><td>1 канал, 10 бит</td><td>Основная плата курса: IoT, датчики, веб, OTA.</td></tr>' +
@@ -367,7 +613,7 @@
       '<tr><td>Arduino Nano / Uno</td><td>5 В</td><td>нет</td><td>6 каналов, 10 бит</td><td>Простая логика, 5-вольтовые датчики, учеба без сети.</td></tr>' +
       '</table>' +
 
-      '<h3>Грабли ESP8266</h3>' +
+      '<h3 id="sec-pitfalls">Грабли ESP8266</h3>' +
       '<ul>' +
       '<li><b>Плата перезагружается при WiFi</b> — питание: кабель/источник не дают пиковый ток, поставь 470–1000 мкФ на VIN.</li>' +
       '<li><b>Не шьётся</b> — драйвер CP2102/CH340, «зарядный» кабель, скорость 115200/57600, кнопка FLASH на GND при сбросе.</li>' +
@@ -380,7 +626,7 @@
       '<li><b>Тон работает на D5, но не на D0</b> — D0 без PWM/тонов.</li>' +
       '</ul>' +
 
-      '<h3>Библиотеки по темам</h3>' +
+      '<h3 id="sec-libs">Библиотеки по темам</h3>' +
       '<table>' +
       '<tr><th>Что</th><th>Библиотека</th></tr>' +
       '<tr><td>DS18B20 / 1-Wire</td><td>OneWire + DallasTemperature</td></tr>' +
@@ -398,12 +644,12 @@
       '<tr><td>Шаговик</td><td>Stepper / AccelStepper</td></tr>' +
       '</table>' +
 
-      '<h3>Восстановление платы (esptool)</h3>' +
+      '<h3 id="sec-esptool">Восстановление платы (esptool)</h3>' +
       '<p>Если плата не грузится: зажми FLASH (GPIO0→GND), нажми RST, отпусти FLASH — плата в загрузчике. Дальше:</p>' +
       '<pre class="inline-code" style="display:block;padding:10px 12px;overflow-x:auto">esptool.py --port COM3 erase_flash\nесли надо — прошей образ заново через Arduino IDE или esptool write_flash 0x00000 firmware.bin</pre>' +
       '<p>esptool лежит в папке ядра esp8266: <code>.../packages/esp8266/tools/</code>.</p>' +
 
-      '<h3>Быстрые проверки</h3>' +
+      '<h3 id="sec-checks">Быстрые проверки</h3>' +
       '<ul>' +
       '<li>Свободная память: <code>ESP.getFreeHeap()</code>, <code>ESP.getHeapFragmentation()</code>.</li>' +
       '<li>Причина сброса: <code>ESP.getResetReason()</code>.</li>' +
@@ -411,16 +657,17 @@
       '<li>Нагрузка flash: смотреть вывод сборки «Sketch uses … bytes» и «Global variables use …».</li>' +
       '</ul>' +
 
-      '<h3>Словарь терминов</h3>' +
-      '<p class="muted">Все слова, которые встречаются в курсе — простыми словами. В тексте дня они подчёркнуты: нажми на слово и увидишь объяснение.</p>' +
+      '<h3 id="sec-gloss">Словарь терминов</h3>' +
+      '<p class="muted">Все слова, которые встречаются в курсе — простыми словами. В тексте этапа они подчёркнуты: нажми на слово и увидишь объяснение.</p>' +
       '<div class="gloss-list">' + GLOSSARY.map(g => '<div class="gloss-item"><b>' + esc(g.term) + '</b><span>' + esc(g.def) + '</span></div>').join('') + '</div>' +
+      '<p class="to-top-wrap"><a class="to-top" href="#ref-top">↑ К оглавлению</a></p>' +
       '</section>';
   }
 
   function renderHeader() {
     const total = doneCount();
     const pct = Math.round(total / allDays.length * 100);
-    el('progress-label').textContent = 'День ' + state.current + ' / 100 · пройдено ' + total;
+    el('progress-label').textContent = 'Этап ' + state.current + ' / 100 · пройдено ' + total;
     el('progress-pct').textContent = pct + '%';
     el('progress-bar').style.width = pct + '%';
     el('kit-count').textContent = state.kit.length;
@@ -435,6 +682,7 @@
       el('sidebar').innerHTML = '';
       el('main').innerHTML = refHTML();
       renderHeader();
+      bindRefHandlers();
       return;
     }
 
@@ -443,6 +691,18 @@
     const cur = byDay[state.current] || allDays[0];
     el('main').innerHTML = isUnlocked(cur) ? dayCardHTML(cur) : lockedHTML(cur);
     bindHandlers();
+  }
+
+  function bindRefHandlers() {
+    document.querySelectorAll('.pin-row').forEach(row => {
+      row.addEventListener('click', () => {
+        state.refPin = state.refPin === row.dataset.pin ? '' : row.dataset.pin;
+        save();
+        const y = window.scrollY;
+        render();
+        window.scrollTo({ top: y, behavior: 'instant' });
+      });
+    });
   }
 
   function renderKit() {
@@ -465,7 +725,6 @@
   function setCurrent(d) {
     state.view = 'course';
     state.current = d;
-    if (!state.started[d] && !state.done[d]) state.started[d] = Date.now();
     save();
     render();
   }
@@ -473,6 +732,9 @@
   function bindHandlers() {
     document.querySelectorAll('.board-btn').forEach(b => {
       b.addEventListener('click', () => { state.board = b.dataset.board; save(); render(); });
+    });
+    document.querySelectorAll('[data-board-view]').forEach(b => {
+      b.addEventListener('click', () => { state.boardView = b.dataset.boardView; save(); render(); });
     });
     document.querySelectorAll('.day-btn').forEach(b => {
       b.addEventListener('click', () => {
@@ -496,7 +758,6 @@
         save();
         const next = Math.min(100, day.d + 1);
         state.current = next;
-        if (!state.started[next] && !state.done[next]) state.started[next] = Date.now();
         save(); render();
       });
     }
@@ -505,7 +766,6 @@
       reopen.addEventListener('click', () => {
         const day = byDay[state.current];
         delete state.done[day.d];
-        state.started[day.d] = Date.now();
         save(); render();
       });
     }
@@ -525,33 +785,6 @@
     }
     const prev = el('btn-goto-prev');
     if (prev) prev.addEventListener('click', () => setCurrent(+prev.dataset.day));
-  }
-
-  // ---------- таймер ----------
-
-  function tick() {
-    if (state.view !== 'course') return;
-    const day = byDay[state.current];
-    if (!day || state.done[day.d]) return;
-    const elTimer = el('timer-val');
-    if (!elTimer) return;
-    const s = elapsed(day);
-    elTimer.textContent = fmt(s);
-    const need = minNeeded(day);
-    const btn = el('btn-finish');
-    if (!btn) return;
-    const checked = stepsState(day).filter(Boolean).length;
-    const missingSteps = day.st.length - checked;
-    const rem = Math.max(0, need - s);
-    btn.disabled = !(checked === day.st.length && rem === 0);
-    const hint = btn.parentElement.querySelector('.finish-hint');
-    if (hint) {
-      let text;
-      if (missingSteps > 0) text = 'Осталось сделать ' + missingSteps + ' шаг(ов).';
-      else if (rem > 0) text = 'Осталось подождать ' + fmt(rem) + '.';
-      else text = 'Можно завершить день.';
-      hint.innerHTML = esc(text) + ' <span class="muted">· минимум ' + day.min + ' мин</span>';
-    }
   }
 
   // ---------- модалка комплекта ----------
@@ -591,6 +824,25 @@
     t.addEventListener('click', () => { state.view = t.dataset.view; save(); render(); });
   });
 
+  // ---------- тема (тёмная по умолчанию, светлая по кнопке) ----------
+
+  function syncThemeBtn() {
+    const dark = document.documentElement.dataset.theme !== 'light';
+    const b = el('btn-theme');
+    if (b) {
+      b.textContent = dark ? '☀' : '☾';
+      b.title = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
+      b.setAttribute('aria-label', b.title);
+    }
+  }
+  el('btn-theme').addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('arduino100_theme', next); } catch (e) {}
+    syncThemeBtn();
+  });
+  syncThemeBtn();
+
   // ---------- инициализация ----------
 
   el('btn-kit').addEventListener('click', openKit);
@@ -616,7 +868,6 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el('kit-modal').hidden) closeKit(); });
 
   setCurrent(state.current || 1);
-  setInterval(tick, 1000);
 
   window.__arduino100 = { state, save };
 })();
