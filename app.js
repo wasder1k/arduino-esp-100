@@ -864,6 +864,31 @@
   });
   el('term-pop-close').addEventListener('click', (e) => { e.stopPropagation(); hideTerm(); });
 
+  // ---------- лайтбокс: клик по фото — увеличить ----------
+
+  function openLightbox(pw) {
+    const body = el('lightbox-body');
+    body.innerHTML = '';
+    body.appendChild(pw.cloneNode(true));
+    el('lightbox').hidden = false;
+  }
+  function closeLightbox() {
+    el('lightbox').hidden = true;
+    el('lightbox-body').innerHTML = '';
+  }
+
+  document.addEventListener('click', e => {
+    if (!el('lightbox').hidden) {
+      const inPhoto = e.target.closest && e.target.closest('#lightbox-body .photo-wrap');
+      if (!inPhoto || (e.target.closest && e.target.closest('.lightbox-close'))) closeLightbox();
+      return;
+    }
+    const pw = e.target.closest ? e.target.closest('.photo-wrap') : null;
+    if (pw) { e.preventDefault(); openLightbox(pw); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+  el('lightbox-close').addEventListener('click', (e) => { e.stopPropagation(); closeLightbox(); });
+
   // ---------- вкладки ----------
 
   document.querySelectorAll('.tab').forEach(t => {

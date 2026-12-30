@@ -314,17 +314,36 @@ a { color: var(--blue); }
 .hw-svg svg { display: block; width: 100%; height: auto; }
 .hw-card .bb-caption { color: #9aa28d; }
 
-/* реальные фото с кружками */
-.hw-card.photo { grid-column: 1 / -1; max-width: 760px; }
-.photo-wrap { position: relative; border-radius: 6px; overflow: hidden; background: #000; }
-.photo-wrap img { display: block; width: 100%; height: auto; }
-.photo-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* реальные фото с кружками: компактные миниатюры + увеличение по клику */
+.hw-card.photo { grid-column: auto; }
+.photo-wrap { position: relative; border-radius: 6px; overflow: hidden; background: #0d0f0d; cursor: zoom-in; }
+.photo-wrap img { display: block; max-width: 100%; max-height: 230px; width: auto; height: auto; margin: 0 auto; }
+.photo-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .ph-ring { fill: none; stroke: #ff5a2e; stroke-width: 5; }
 .ph-lbl {
   fill: #fff; font-family: var(--mono); font-weight: 700;
   paint-order: stroke; stroke: #111; stroke-width: 6px;
 }
-.ref-board.photo { max-width: 720px; }
+.ref-board.photo { max-width: 440px; }
+
+/* лайтбокс: увеличенное фото */
+.lightbox {
+  position: fixed; inset: 0; z-index: 90;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, .88);
+  padding: 26px;
+}
+.lightbox[hidden] { display: none; }
+.lightbox-body { max-width: 94vw; max-height: 92vh; }
+.lightbox .photo-wrap { display: inline-block; max-width: 94vw; overflow: visible; cursor: default; }
+.lightbox .photo-wrap img { max-width: 94vw; max-height: 88vh; width: auto; height: auto; }
+.lightbox-close {
+  position: absolute; top: 12px; right: 14px; z-index: 2;
+  width: 38px; height: 38px; border-radius: 8px;
+  border: 1.5px solid #4a5442; background: #1b1e19; color: #ece7d6;
+  font-size: 16px; cursor: pointer;
+}
+.lightbox-close:hover { border-color: #ece7d6; }
 
 /* код */
 .code-block {
