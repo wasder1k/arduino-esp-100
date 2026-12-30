@@ -293,6 +293,24 @@
       '</svg>';
   }
 
+  // Реальные фото с разметкой пинов (photos.js). Если записи нет — рисуем SVG.
+  const PHOTOS = window.COURSE_PHOTOS || { board: {}, modules: {}, credits: [] };
+
+  function photoOverlay(entry, onlyNames) {
+    let marks = '';
+    Object.keys(entry.pins || {}).forEach(name => {
+      if (onlyNames && onlyNames.indexOf(name) === -1) return;
+      const p = entry.pins[name];
+      const r = entry.r || Math.round(entry.w * 0.028);
+      marks += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" class="ph-ring"/>';
+      marks += '<text x="' + p[0] + '" y="' + (p[1] - r - Math.round(r * 0.35)) + '" text-anchor="middle" class="ph-lbl" style="font-size:' + Math.round(r * 0.95) + 'px">' + esc(name) + '</text>';
+    });
+    return '<div class="photo-wrap">' +
+      '<img src="' + esc(entry.src) + '" alt="' + esc(entry.alt || '') + '">' +
+      '<svg class="photo-overlay" viewBox="0 0 ' + entry.w + ' ' + entry.h + '" aria-hidden="true">' + marks + '</svg>' +
+      '</div>';
+  }
+
   // Какие модули/детали есть в курсе: название, пины для картинки и по каким словам узнаём упоминание.
   const MODULE_INFO = [
     { id: 'led', title: 'Светодиод + резистор', pins: ['+', '−'], re: ['светодиод', 'led'] },
@@ -416,20 +434,22 @@
     const is8266 = state.board === 'esp8266';
     if (!pins.length && !mods.length) return '';
     const view = state.boardView === 'bottom' ? 'bottom' : 'top';
+    const bPhoto = PHOTOS.board && PHOTOS.board.esp8266 && PHOTOS.board.esp8266[view];
     let html = '<div class="section"><h4>Плата и модули · пины на картинках</h4><div class="hw-grid">';
     if (is8266) {
-      html += '<div class="hw-card">' +
+      html += '<div class="hw-card' + (bPhoto ? ' photo' : '') + '">' +
         '<div class="hw-head"><span>ESP8266 NodeMCU</span><span class="view-btns">' +
         '<button type="button" class="view-btn' + (view === 'top' ? ' on' : '') + '" data-board-view="top">сверху</button>' +
         '<button type="button" class="view-btn' + (view === 'bottom' ? ' on' : '') + '" data-board-view="bottom">снизу</button>' +
-        '</span></div><div class="hw-svg">' + boardSVG(view, pins) + '</div>' +
+        '</span></div><div class="hw-svg">' + (bPhoto ? photoOverlay(bPhoto, pins) : boardSVG(view, pins)) + '</div>' +
         '<p class="bb-caption">' + (pins.length
-          ? 'В этапе упоминаются пины: ' + pins.map(esc).join(', ') + '. Они обведены на плате. Жёлтые — пины загрузки (D3/D4/D8), серые — заняты flash.'
+          ? 'В этапе упоминаются пины: ' + pins.map(esc).join(', ') + '. Они обведены на плате.' + (bPhoto ? '' : ' Жёлтые — пины загрузки (D3/D4/D8), серые — заняты flash.')
           : 'Конкретные пины в этапе не упоминаются.') + '</p></div>';
     }
     mods.forEach(info => {
-      html += '<div class="hw-card"><div class="hw-head"><span>' + esc(info.title) + '</span></div>' +
-        '<div class="hw-svg">' + moduleSVG(info.title, info.pins) + '</div>' +
+      const mPhoto = PHOTOS.modules && PHOTOS.modules[info.id];
+      html += '<div class="hw-card' + (mPhoto ? ' photo' : '') + '"><div class="hw-head"><span>' + esc(info.title) + '</span></div>' +
+        '<div class="hw-svg">' + (mPhoto ? photoOverlay(mPhoto) : moduleSVG(info.title, info.pins)) + '</div>' +
         '<p class="bb-caption">Пины: ' + info.pins.map(esc).join(', ') + ' — обведены.</p></div>';
     });
     html += '</div>';
@@ -564,6 +584,7 @@
   }
 
   function refHTML() {
+    const bTopPhoto = PHOTOS.board && PHOTOS.board.esp8266 && PHOTOS.board.esp8266.top;
     const pinRow = (pin, gpio, note) => {
       const on = state.refPin === pin ? ' active' : '';
       return '<tr class="pin-row' + on + '" data-pin="' + pin + '"><td><b>' + pin + '</b></td><td>' + gpio + '</td><td>' + note + '</td></tr>';
@@ -579,12 +600,13 @@
       '<a href="#sec-esptool">Восстановление</a>' +
       '<a href="#sec-checks">Быстрые проверки</a>' +
       '<a href="#sec-gloss">Словарь терминов</a>' +
+      '<a href="#sec-credits">Кредиты фото</a>' +
       '</nav>' +
 
       '<h3 id="sec-pins">Пины NodeMCU ESP8266</h3>' +
-      '<div class="hw-card ref-board">' +
+      '<div class="hw-card ref-board' + (bTopPhoto ? ' photo' : '') + '">' +
       '<div class="hw-head"><span>ESP8266 NodeMCU</span><span class="hw-hint">нажми строку в таблице — пин обведётся</span></div>' +
-      '<div class="hw-svg">' + boardSVG('top', state.refPin ? [state.refPin] : []) + '</div>' +
+      '<div class="hw-svg">' + (bTopPhoto ? photoOverlay(bTopPhoto, state.refPin ? [state.refPin] : null) : boardSVG('top', state.refPin ? [state.refPin] : [])) + '</div>' +
       '</div>' +
       '<table class="pin-table">' +
       '<tr><th>Пин</th><th>GPIO</th><th>Особенность</th></tr>' +
@@ -660,6 +682,10 @@
       '<h3 id="sec-gloss">Словарь терминов</h3>' +
       '<p class="muted">Все слова, которые встречаются в курсе — простыми словами. В тексте этапа они подчёркнуты: нажми на слово и увидишь объяснение.</p>' +
       '<div class="gloss-list">' + GLOSSARY.map(g => '<div class="gloss-item"><b>' + esc(g.term) + '</b><span>' + esc(g.def) + '</span></div>').join('') + '</div>' +
+      '<h3 id="sec-credits">Кредиты фото</h3>' +
+      ((PHOTOS.credits && PHOTOS.credits.length)
+        ? '<ul>' + PHOTOS.credits.map(c => '<li>' + esc(c.what) + ' — ' + esc(c.author) + ', ' + esc(c.license) + (c.source ? ' · <a href="' + esc(c.source) + '" target="_blank" rel="noopener">источник</a>' : '') + '</li>').join('') + '</ul>'
+        : '<p class="muted">Фото пока не добавлены — используются векторные картинки. Когда появятся фото (с открытой лицензией), здесь будут авторы и лицензии.</p>') +
       '<p class="to-top-wrap"><a class="to-top" href="#ref-top">↑ К оглавлению</a></p>' +
       '</section>';
   }
