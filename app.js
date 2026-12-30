@@ -4,7 +4,7 @@
   const DATA = window.COURSE_DATA;
   const KEY = 'arduino100_v2';
   // Твой набор: с него стартует «Мой комплект» (и он же дописывается к уже сохранённому).
-  const DEFAULT_KIT = ['lcd1602', 'rc522', 'touch_ttp223', 'relay', 'max7219', 'matrix8x8', 'seg7_3641as', 'sg90', 'dht11', 'led', 'capacitor', 'resistor', 'button', 'breadboard', 'ir_obstacle'];
+  const DEFAULT_KIT = ['lcd1602', 'rc522', 'touch_ttp223', 'relay', 'max7219', 'matrix8x8', 'seg7_3641as', 'sg90', 'dht11', 'led', 'capacitor', 'resistor', 'button', 'breadboard', 'ir_obstacle', 'inmp441', 'tft18'];
   const state = load();
 
   function load() {
@@ -353,6 +353,8 @@
     { id: 'mpu6050', title: 'MPU6050', pins: ['VCC', 'GND', 'SDA', 'SCL'], re: ['mpu6050', 'акселерометр', 'гироскоп'] },
     { id: 'hmc5883', title: 'HMC5883L (компас)', pins: ['VCC', 'GND', 'SDA', 'SCL'], re: ['hmc5883', 'компас'] },
     { id: 'oled', title: 'OLED SSD1306', pins: ['GND', 'VCC', 'SCL', 'SDA'], re: ['oled', 'ssd1306'] },
+    { id: 'tft18', title: 'TFT 1.8" SPI 128×160', pins: ['GND', 'VCC', 'SCL', 'SDA', 'RES', 'DC', 'CS', 'BL'], re: ['tft', 'st7735', '128×160', '128x160'] },
+    { id: 'inmp441', title: 'Микрофон INMP441 (I2S)', pins: ['VDD', 'GND', 'SD', 'WS', 'SCK', 'L/R'], re: ['inmp441', 'i2s'] },
     { id: 'lcd1602', title: 'ЖК LCD 16×2 синий + I2C (4 вывода)', pins: ['GND', 'VCC', 'SDA', 'SCL'], re: ['lcd1602', 'жк-экран', 'lcd', '16×2', '16x2', '1602'] },
     { id: 'tm1637', title: '7-сегмент TM1637', pins: ['VCC', 'GND', 'DIO', 'CLK'], re: ['tm1637', '7-сегмент'] },
     { id: 'seg7_3641as', title: '7-сегмент 3641AS (4 разряда, 12 ног)', pins: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], re: ['3641as', '3641'] },
