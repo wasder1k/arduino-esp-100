@@ -1,2 +1,0 @@
-Этап 92 — Финальный код: модули, struct State и RC-цепь на кнопке
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

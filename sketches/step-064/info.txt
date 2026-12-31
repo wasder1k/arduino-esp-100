@@ -1,2 +1,0 @@
-Этап 64 — Telegram Bot: уведомление «кто-то подошёл» с HC-SR04
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

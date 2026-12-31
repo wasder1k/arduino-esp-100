@@ -1,2 +1,0 @@
-Этап 61 — MQTT: брокер, топики, QoS и retain
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

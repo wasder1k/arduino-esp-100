@@ -804,7 +804,3 @@ html[data-theme="dark"] .term-pop { box-shadow: 6px 6px 0 rgba(0,0,0,.45); }
 .libs-list { margin: 6px 0 8px; padding-left: 18px; font-size: 14px; }
 .libs-list li { margin: 3px 0; }
 .libs-warn { color: var(--accent); font-weight: 600; }
-.dl-box .bb-caption code, .dl-steps code { font-family: var(--mono); font-size: 12.5px; }
-.dl-steps { margin: 4px 0 0; padding-left: 18px; font-size: 14px; }
-.dl-steps li { margin: 4px 0; }
-.dl-box { border: 1.5px solid var(--line); border-radius: 8px; padding: 10px 14px; background: var(--panel-2); }

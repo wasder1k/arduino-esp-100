@@ -1,2 +1,0 @@
-Этап 37 — Время по NTP и часы на LCD 16×2
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

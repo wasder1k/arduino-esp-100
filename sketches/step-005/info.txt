@@ -1,2 +1,0 @@
-Этап 5 — LED на D5, закон Ома и Serial: первая нормальная прошивка
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

@@ -1,2 +1,0 @@
-Этап 27 — Дашборд на TFT: sprintf, бар и график HC-SR04 без String
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

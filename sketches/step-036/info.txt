@@ -1,2 +1,0 @@
-Этап 36 — HTTP-клиент: GET, POST, таймауты и цена HTTPS
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

@@ -1,2 +1,0 @@
-Этап 77 — Таймеры и дрейф: Ticker, millis, NTP-синхронизация
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

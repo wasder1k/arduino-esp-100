@@ -1,2 +1,0 @@
-Этап 88 — Панель: одна структура State для LCD 16×2 и веб-страницы /api/state
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

@@ -1,2 +1,0 @@
-Этап 29 — Наклон и угол: ветка MPU6050 и угломер на HC-SR04
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

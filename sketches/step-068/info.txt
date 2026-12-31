@@ -1,2 +1,0 @@
-Этап 68 — Приём данных на ESP8266: POST /api/state с JSON
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

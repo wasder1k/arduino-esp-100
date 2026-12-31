@@ -1,2 +1,0 @@
-Этап 71 — ArduinoOTA: прошивка по WiFi и почему аплоад рвётся
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

@@ -1,2 +1,0 @@
-Этап 30 — Проект фазы: дальномер HC-SR04 + LCD 16×2 + серво SG90
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

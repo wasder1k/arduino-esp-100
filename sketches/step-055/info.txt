@@ -1,2 +1,0 @@
-Этап 55 — SG90: серво, импульс 50 Гц и угол без delay
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

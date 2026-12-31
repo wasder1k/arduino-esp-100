@@ -1,2 +1,0 @@
-Этап 7 — Прерывания: кнопка на D2, IRAM_ATTR и антидребезг на millis
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

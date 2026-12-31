@@ -1,2 +1,0 @@
-Этап 42 — Deep sleep и D0→RST: умный дальномер просыпается сам
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

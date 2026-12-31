@@ -1,2 +1,0 @@
-Этап 95 — Восстановление платы: esptool и «кирпич»
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

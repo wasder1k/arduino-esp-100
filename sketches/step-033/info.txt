@@ -1,2 +1,0 @@
-Этап 33 — ESP8266WebServer: маршруты, GET/POST и JSON с HC-SR04
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

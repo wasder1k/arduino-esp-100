@@ -1,2 +1,0 @@
-Этап 38 — mDNS: esp.local вместо запоминания IP
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

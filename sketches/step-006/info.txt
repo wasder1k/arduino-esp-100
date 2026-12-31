@@ -1,2 +1,0 @@
-Этап 6 — millis() без delay: три ритма и неблокирующий опрос HC-SR04
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

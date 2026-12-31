@@ -1,2 +1,0 @@
-Этап 15 — I2C: D1/D2, сканер адресов и LCD 16×2 (0x27) на 3,3 В
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

@@ -1,2 +1,0 @@
-Этап 41 — Режимы сна ESP8266: modem, light, deep и замер тока мультиметром
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

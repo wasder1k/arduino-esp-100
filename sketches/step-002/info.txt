@@ -1,2 +1,0 @@
-Этап 2 — Как .ino превращается в .bin: компиляция, размеры и разделы flash
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

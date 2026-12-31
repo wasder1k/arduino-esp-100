@@ -1,2 +1,0 @@
-Этап 62 — MQTT: подписка, команды и JSON-payload
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

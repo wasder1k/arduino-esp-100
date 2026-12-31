@@ -1,2 +1,0 @@
-Этап 73 — WiFi-надёжность: backoff, таймауты, перезапуск без залипаний
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

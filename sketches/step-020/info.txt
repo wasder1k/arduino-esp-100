@@ -1,2 +1,0 @@
-Этап 20 — Проект фазы: метеостанция DHT11 + LCD 16×2 + CSV в LittleFS
-Страница курса: https://wasder1k.github.io/arduino-esp-100/

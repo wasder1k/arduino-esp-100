@@ -1,2 +1,0 @@
-Этап 59 — Меню на LCD 16×2 I2C и трёх кнопках
-Страница курса: https://wasder1k.github.io/arduino-esp-100/
