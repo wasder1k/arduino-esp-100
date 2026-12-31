@@ -1,0 +1,2 @@
+Этап 76 — Память ESP8266: heap, фрагментация, F() и String в loop
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

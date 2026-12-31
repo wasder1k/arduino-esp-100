@@ -1,0 +1,2 @@
+Этап 67 — Время без RTC: NTP и RTC-память (ветка DS3231)
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

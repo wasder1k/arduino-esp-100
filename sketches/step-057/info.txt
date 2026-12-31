@@ -1,0 +1,2 @@
+Этап 57 — RC522: читаем RFID-карту по SPI (ветка про MOSFET — если купишь)
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

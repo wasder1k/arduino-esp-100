@@ -1,0 +1,2 @@
+Этап 87 — Уведомления: Telegram, LED и зуммер по тревоге — без спама
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

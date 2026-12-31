@@ -1,0 +1,2 @@
+Этап 96 — Оптимизация: String → char[], F(), LCD по изменению и MAX7219-барграф
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

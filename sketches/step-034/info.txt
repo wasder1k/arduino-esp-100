@@ -1,0 +1,2 @@
+Этап 34 — LittleFS: своя HTML-страница в файле на flash
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

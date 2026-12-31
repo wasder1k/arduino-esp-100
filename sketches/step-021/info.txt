@@ -1,0 +1,2 @@
+Этап 21 — HC-SR04: ультразвук и делитель на ECHO
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

@@ -1,0 +1,2 @@
+Этап 90 — Проект фазы: сторож-дальномер — HC-SR04, DHT11, LCD, реле, TTP223 и веб
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

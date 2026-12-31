@@ -6,6 +6,8 @@
   // Основной адрес — кастомный домен (workers.dev в РФ может тормозить/блокироваться), запасной — workers.dev.
   const SYNC_APIS = ['https://sync.titanvpn.fun', 'https://arduino-sync.tecno-amirhan.workers.dev'];
   const KEY_STORE = 'arduino100_key'; // запомненный вход (ключ-хэш); если его нет — показываем пароль
+  const GH_REPO = 'https://github.com/wasder1k/arduino-esp-100';
+  const GH_RAW = 'https://raw.githubusercontent.com/wasder1k/arduino-esp-100';
   let syncKey = '';
   let pushTimer = null;
   let pullAt = 0;
@@ -591,6 +593,16 @@
     html += '</div>';
 
     if (day.code) {
+      const fn = 'step-' + ('00' + day.d).slice(-3);
+      const blob = GH_REPO + '/blob/main/sketches/' + fn + '/' + fn + '.ino';
+      const raw = GH_RAW + '/main/sketches/' + fn + '/' + fn + '.ino';
+      html += '<div class="section dl-box"><h4>Скачать скетч с GitHub</h4>';
+      html += '<p class="bb-caption">Файл: <code>sketches/' + fn + '/' + fn + '.ino</code> · <a href="' + blob + '" target="_blank" rel="noopener">открыть на GitHub</a> · <a href="' + raw + '" target="_blank" rel="noopener">скачать файл (raw)</a></p>';
+      html += '<ol class="dl-steps">' +
+        '<li>Нажми «скачать файл (raw)» — браузер сохранит <code>' + fn + '.ino</code>. Положи файл в папку с тем же именем <code>' + fn + '</code> (Arduino IDE открывает скетч только из папки-тёзки).</li>' +
+        '<li>Хочешь все скетчи сразу? На GitHub нажми <b>Code → Download ZIP</b> (<a href="' + GH_REPO + '/archive/refs/heads/main.zip" target="_blank" rel="noopener">прямая ссылка</a>) → распакуй → папки <code>sketches/step-001…</code> уже готовы.</li>' +
+        '<li>Arduino IDE → <b>Файл → Открыть</b> → <code>' + fn + '.ino</code>. Впиши свой Wi-Fi (заглушки ТВОЙ_WIFI/ТВОЙ_ПАРОЛЬ) — и можно заливать.</li>' +
+        '</ol></div>';
       html += '<div class="section"><h4>Код · основа</h4><div class="code-block"><button type="button" class="copy-btn" data-copy>копировать</button><pre>' + esc(day.code) + '</pre></div></div>';
     }
 

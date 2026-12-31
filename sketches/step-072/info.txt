@@ -1,0 +1,2 @@
+Этап 72 — Веб-OTA (ElegantOTA): обновление из браузера, IP на LCD 16×2
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

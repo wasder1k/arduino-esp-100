@@ -1,0 +1,2 @@
+Этап 52 — PWM на ESP8266: частота, диапазон и дыхание LED
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

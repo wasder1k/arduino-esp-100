@@ -1,0 +1,2 @@
+Этап 19 — CSV в LittleFS: запись, чтение обратно и размер файла
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

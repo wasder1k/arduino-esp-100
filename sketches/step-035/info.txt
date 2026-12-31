@@ -1,0 +1,2 @@
+Этап 35 — JSON без склейки строк: ArduinoJson v7
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

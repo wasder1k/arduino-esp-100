@@ -1,0 +1,2 @@
+Этап 40 — Проект фазы: веб-дальномер на HC-SR04, LCD и DHT11
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

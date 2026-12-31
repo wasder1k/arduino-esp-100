@@ -1,0 +1,2 @@
+Этап 43 — RTC-память: счётчик и минимум, которые переживают deep sleep
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

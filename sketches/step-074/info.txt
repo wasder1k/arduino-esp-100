@@ -1,0 +1,2 @@
+Этап 74 — Watchdog и HC-SR04: не виснуть, когда пропало эхо
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

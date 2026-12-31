@@ -1,0 +1,2 @@
+Этап 14 — DHT11 и DHT22: интервалы, isnan() и журнал ошибок
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

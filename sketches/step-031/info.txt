@@ -1,0 +1,2 @@
+Этап 31 — WiFi Station: подключение без блокировок и backoff
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

@@ -1,0 +1,2 @@
+Этап 93 — Тест 24 часа: CSV-лог, процент нулей HC-SR04, heap и сбросы
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

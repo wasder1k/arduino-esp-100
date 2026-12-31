@@ -1,0 +1,2 @@
+Этап 51 — Ticker: софт-таймеры вместо ручного millis
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

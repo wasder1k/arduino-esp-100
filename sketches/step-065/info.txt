@@ -1,0 +1,2 @@
+Этап 65 — SPI и логирование: LittleFS вместо SD-карты (ветка SD)
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

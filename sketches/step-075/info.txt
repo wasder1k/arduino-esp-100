@@ -1,0 +1,2 @@
+Этап 75 — Разбор падений: reset reason, Exception 28/29 и лог в LittleFS
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

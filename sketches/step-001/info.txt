@@ -1,0 +1,2 @@
+Этап 1 — ESP8266 изнутри: 160 КБ SRAM, heap и что прячет NodeMCU
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

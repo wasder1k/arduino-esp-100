@@ -1,0 +1,2 @@
+Этап 8 — Питание NodeMCU: пиковые токи WiFi, конденсатор 470 мкФ и brownout
+Страница курса: https://wasder1k.github.io/arduino-esp-100/

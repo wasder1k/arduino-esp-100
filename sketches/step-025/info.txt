@@ -1,0 +1,2 @@
+Этап 25 — Серво SG90: питание 5 В, дрожание и плавный ход на millis
+Страница курса: https://wasder1k.github.io/arduino-esp-100/
