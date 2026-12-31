@@ -3,7 +3,8 @@
 
   const DATA = window.COURSE_DATA;
   const KEY = 'arduino100_v2';
-  const SYNC_API = 'https://arduino-sync.tecno-amirhan.workers.dev';
+  // Основной адрес — кастомный домен (workers.dev в РФ может тормозить/блокироваться), запасной — workers.dev.
+  const SYNC_APIS = ['https://sync.titanvpn.fun', 'https://arduino-sync.tecno-amirhan.workers.dev'];
   let syncKey = '';
   let pushTimer = null;
   let pullAt = 0;
@@ -909,6 +910,23 @@
 
   // ---------- вход по паролю и синхронизация (Cloudflare Worker + KV) ----------
 
+  async function syncFetch(path, opts) {
+    let lastErr = null;
+    for (let i = 0; i < SYNC_APIS.length; i++) {
+      const ctl = new AbortController();
+      const tm = setTimeout(() => ctl.abort(), 9000);
+      try {
+        const r = await fetch(SYNC_APIS[i] + path, Object.assign({}, opts || {}, { signal: ctl.signal }));
+        return r;
+      } catch (e) {
+        lastErr = e;
+      } finally {
+        clearTimeout(tm);
+      }
+    }
+    throw lastErr || new Error('network');
+  }
+
   function setSyncPill(mode) {
     const p = el('sync-pill');
     if (!p) return;
@@ -973,7 +991,7 @@
     if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
     if (!syncKey) return;
     try {
-      const r = await fetch(SYNC_API + '/state?key=' + encodeURIComponent(syncKey), {
+      const r = await syncFetch('/state?key=' + encodeURIComponent(syncKey), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ state: state }),
@@ -995,7 +1013,7 @@
   async function pullRemote() {
     if (!syncKey) return;
     try {
-      const r = await fetch(SYNC_API + '/state?key=' + encodeURIComponent(syncKey), { cache: 'no-store' });
+      const r = await syncFetch('/state?key=' + encodeURIComponent(syncKey), { cache: 'no-store' });
       if (!r.ok) { setSyncPill('error'); return; }
       const jr = await r.json();
       if (!jr || !jr.ok) return;
@@ -1039,7 +1057,7 @@
     btn.textContent = 'Проверяю…';
     gateShowErr('');
     try {
-      const r = await fetch(SYNC_API + '/auth', {
+      const r = await syncFetch('/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: pw })
