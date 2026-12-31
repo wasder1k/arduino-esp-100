@@ -946,6 +946,14 @@
     const out = Object.assign({}, local);
     let changed = false;
 
+    // Сброс с сервера (чистка тестовых отметок): если resetAt на сервере новее локального —
+    // берём состояние сервера целиком и стираем локальный прогресс.
+    const remoteReset = +remote.resetAt || 0;
+    const localReset = +local.resetAt || 0;
+    if (remoteReset > localReset) {
+      return { state: Object.assign({}, remote, { resetAt: remoteReset }), changed: true };
+    }
+
     const done = Object.assign({}, remote.done || {});
     Object.keys(local.done || {}).forEach(k => {
       const a = local.done[k], b = done[k];
@@ -984,6 +992,7 @@
       });
     }
     out.savedAt = Math.max(local.savedAt || 0, remote.savedAt || 0);
+    out.resetAt = Math.max(localReset, remoteReset);
     return { state: out, changed };
   }
 
