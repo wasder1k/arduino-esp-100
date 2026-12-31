@@ -310,18 +310,10 @@
   // Реальные фото с разметкой пинов (photos.js). Если записи нет — рисуем SVG.
   const PHOTOS = window.COURSE_PHOTOS || { board: {}, modules: {}, credits: [] };
 
-  function photoOverlay(entry, onlyNames) {
-    let marks = '';
-    Object.keys(entry.pins || {}).forEach(name => {
-      if (onlyNames && onlyNames.indexOf(name) === -1) return;
-      const p = entry.pins[name];
-      const r = entry.r || Math.round(entry.w * 0.028);
-      marks += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" class="ph-ring"/>';
-      marks += '<text x="' + p[0] + '" y="' + (p[1] - r - Math.round(r * 0.35)) + '" text-anchor="middle" class="ph-lbl" style="font-size:' + Math.round(r * 0.95) + 'px">' + esc(name) + '</text>';
-    });
+  // Кружки и подписи пинов уже нанесены прямо на фото (assets/img/*.jpg) — просто показываем картинку.
+  function photoOverlay(entry) {
     return '<div class="photo-wrap">' +
       '<img src="' + esc(entry.src) + '" alt="' + esc(entry.alt || '') + '">' +
-      '<svg class="photo-overlay" viewBox="0 0 ' + entry.w + ' ' + entry.h + '" aria-hidden="true">' + marks + '</svg>' +
       '</div>';
   }
 
@@ -644,7 +636,7 @@
 
       '<h3 id="sec-pins">Пины NodeMCU ESP8266</h3>' +
       '<div class="hw-card ref-board' + (bTopPhoto ? ' photo' : '') + '">' +
-      '<div class="hw-head"><span>ESP8266 NodeMCU</span><span class="hw-hint">нажми строку в таблице — пин обведётся</span></div>' +
+      '<div class="hw-head"><span>ESP8266 NodeMCU</span><span class="hw-hint">все пины с подписями — на фото</span></div>' +
       '<div class="hw-svg">' + (bTopPhoto ? photoOverlay(bTopPhoto, state.refPin ? [state.refPin] : null) : '') + '</div>' +
       '</div>' +
       '<table class="pin-table">' +
@@ -747,7 +739,6 @@
       el('sidebar').innerHTML = '';
       el('main').innerHTML = refHTML();
       renderHeader();
-      bindRefHandlers();
       return;
     }
 
