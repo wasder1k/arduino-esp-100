@@ -94,6 +94,10 @@ window.COURSE_PHOTOS = {
     tft18: {
       src: 'assets/img/tft18.jpg', w: 554, h: 554, r: 12,
       pins: { 'GND': [48, 175], 'VCC': [48, 195], 'SCL': [48, 215], 'SDA': [48, 236], 'RES': [48, 256], 'DC': [48, 276], 'CS': [48, 296], 'BL': [48, 316] }
+    },
+    hc_sr04: {
+      src: 'assets/img/hc_sr04.jpg', w: 516, h: 385,
+      pins: { 'VCC': [206, 280], 'TRIG': [240, 280], 'ECHO': [274, 280], 'GND': [306, 280] }
     }
   },
   credits: [
@@ -112,6 +116,7 @@ window.COURSE_PHOTOS = {
     { what: 'RFID-RC522 + карта и брелок', author: 'фото пользователя', license: 'личное использование', source: '' },
     { what: 'Реле JQC-3FF-S-Z (лицо / оборот «Low Level Trigger»)', author: 'фото пользователя', license: 'личное использование', source: '' },
     { what: 'Матрица 8×8 + MAX7219 (лицо/оборот)', author: 'фото пользователя', license: 'личное использование', source: '' },
-    { what: 'DHT11 модуль', author: 'фото из открытых источников (Яндекс.Маркет)', license: 'личное использование', source: 'https://market.yandex.ru/' }
+    { what: 'DHT11 модуль', author: 'фото из открытых источников (Яндекс.Маркет)', license: 'личное использование', source: 'https://market.yandex.ru/' },
+    { what: 'HC-SR04 датчик расстояния (ультразвук)', author: 'фото пользователя', license: 'личное использование', source: '' }
   ]
 };

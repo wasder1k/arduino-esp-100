@@ -10,7 +10,7 @@
   let pushTimer = null;
   let pullAt = 0;
   // Твой набор: с него стартует «Мой комплект» (и он же дописывается к уже сохранённому).
-  const DEFAULT_KIT = ['lcd1602', 'rc522', 'touch_ttp223', 'relay', 'max7219', 'matrix8x8', 'seg7_3641as', 'sg90', 'dht11', 'led', 'capacitor', 'resistor', 'button', 'breadboard', 'ir_obstacle', 'inmp441', 'tft18'];
+  const DEFAULT_KIT = ['lcd1602', 'rc522', 'touch_ttp223', 'relay', 'max7219', 'matrix8x8', 'seg7_3641as', 'sg90', 'dht11', 'led', 'capacitor', 'resistor', 'button', 'breadboard', 'ir_obstacle', 'inmp441', 'tft18', 'hc_sr04'];
   const state = load();
 
   function load() {
@@ -23,14 +23,19 @@
         if (!s.boardView) s.boardView = 'top';
         if (s.refPin == null) s.refPin = '';
         if (!s.savedAt) s.savedAt = 0;
+        if (!s.quiz) s.quiz = {};
+        if (!s.notes) s.notes = {};
         if (!s.kitSeeded) {
           s.kit = Array.from(new Set((s.kit || []).concat(DEFAULT_KIT)));
           s.kitSeeded = true;
         }
+        // новый датчик HC-SR04 добавляем в комплект автоматически
+        s.kit = s.kit || [];
+        if (s.kit.indexOf('hc_sr04') === -1) s.kit.push('hc_sr04');
         return s;
       }
     } catch (e) {}
-    return { done: {}, started: {}, current: 1, kit: DEFAULT_KIT.slice(), kitSeeded: true, board: 'esp8266', steps: {}, view: 'course', boardView: 'top', refPin: '', savedAt: 0 };
+    return { done: {}, started: {}, current: 1, kit: DEFAULT_KIT.slice(), kitSeeded: true, board: 'esp8266', steps: {}, view: 'course', boardView: 'top', refPin: '', savedAt: 0, quiz: {}, notes: {} };
   }
 
   function save() {
@@ -534,25 +539,27 @@
 
   function dayCardHTML(day) {
     const done = !!state.done[day.d];
-    const steps = stepsState(day);
-    const checked = steps.filter(Boolean).length;
-    const ready = checked === day.st.length;
+    const qz = day.qz || [];
+    const qstate = (state.quiz || {})[day.d] || [];
+    const qdone = qz.filter((_, i) => qstate[i]).length;
+    const ready = !qz.length || qdone === qz.length;
+    const dayTitle = 'Этап <b>' + day.d + '</b> / 100 · ' + (day.min ? day.min + ' мин' : '');
 
     let html = '';
     html += '<article class="day-card">';
     html += '<div class="day-top">';
-    html += '<div class="day-meta"><span>Этап <b>' + day.d + '</b> / 100</span><span class="dot">·</span><span>Фаза ' + (DATA.phases.find(p => p.days.includes(day)) || {}).id + '</span></div>';
+    html += '<div class="day-meta"><span>' + dayTitle + '</span><span class="dot">·</span><span>Фаза ' + (DATA.phases.find(p => p.days.includes(day)) || {}).id + '</span></div>';
     html += '<h1 class="day-title">' + esc(day.t) + '</h1>';
     html += '<p class="day-goal">' + esc(day.g) + '</p>';
     html += chipsHTML(day);
     html += '</div>';
 
-    const simple = (EXTRAS.simple || {})[day.d];
+    const simple = day.simple || (EXTRAS.simple || {})[day.d];
     if (simple) {
       html += '<div class="section simple-box"><h4>Простыми словами</h4><p>' + linkTerms(simple) + '</p></div>';
     }
 
-    html += '<div class="section"><h4>Как это работает</h4><p class="theory">' + linkTerms(day.th) + '</p></div>';
+    html += '<div class="section"><h4>Как это работает</h4><div class="theory">' + (Array.isArray(day.th) ? day.th.map(x => '<p>' + linkTerms(x) + '</p>').join('') : '<p>' + linkTerms(day.th) + '</p>') + '</div></div>';
 
     if (day.w || day.comp) {
       const wires = parseWiring(day.w);
@@ -574,9 +581,8 @@
     }
 
     html += '<div class="section"><h4>Шаги · сделай сам</h4><ol class="steps">';
-    day.st.forEach((st, i) => {
-      const on = !!steps[i];
-      html += '<li><label class="step"><input type="checkbox" data-step="' + i + '"' + (on ? ' checked' : '') + '><span>' + linkTerms(st) + '</span></label></li>';
+    (day.st || []).forEach(st => {
+      html += '<li><span>' + linkTerms(st) + '</span></li>';
     });
     html += '</ol></div>';
 
@@ -584,20 +590,50 @@
       html += '<div class="section"><h4>Задача этапа</h4><div class="task-box">' + linkTerms(day.task) + '</div></div>';
     }
 
-    if (day.quiz) {
-      html += '<div class="section"><h4>Самопроверка</h4><details class="quiz"><summary><span><b>' + linkTerms(day.quiz.q) + '</b></span></summary><div class="quiz-answer">' + linkTerms(day.quiz.a) + '</div></details></div>';
+    if (day.pit && day.pit.length) {
+      html += '<div class="section"><h4>Подводные камни</h4><div class="pit-list">';
+      day.pit.forEach(p => {
+        html += '<div class="pit"><b>' + linkTerms(p.symptom) + '</b>';
+        html += '<div class="pit-row"><span class="pit-k">причина</span>' + linkTerms(p.cause) + '</div>';
+        html += '<div class="pit-row"><span class="pit-k">как чинить</span>' + linkTerms(p.fix) + '</div></div>';
+      });
+      html += '</div></div>';
     }
+
+    if (qz.length) {
+      html += '<div class="section"><h4>Вопросы · проверь себя</h4><div class="qz-list">';
+      qz.forEach((item, qi) => {
+        const solved = !!qstate[qi];
+        html += '<div class="qz' + (solved ? ' ok' : '') + '" id="qz-' + qi + '">';
+        html += '<div class="qz-q"><b>' + (qi + 1) + '.</b> ' + linkTerms(item.q) + '</div>';
+        html += '<div class="qz-opts">';
+        (item.opts || []).forEach((op, oi) => {
+          const cls = 'qz-opt' + (solved && oi === item.a ? ' good' : '');
+          html += '<button type="button" class="' + cls + '" data-qi="' + qi + '" data-oi="' + oi + '"' + (solved ? ' disabled' : '') + '>' + esc(op) + '</button>';
+        });
+        html += '</div>';
+        html += '<div class="qz-why"' + (solved ? '' : ' hidden') + '>' + (solved ? '<b>Верно.</b> ' + linkTerms(item.why || '') : '') + '</div>';
+        html += '</div>';
+      });
+      html += '</div></div>';
+    }
+
+    html += '<div class="section diary-sec"><h4>Дневник этапа</h4>';
+    if (day.diary && day.diary.length) {
+      html += '<ul class="diary-hints">' + day.diary.map(x => '<li>' + linkTerms(x) + '</li>').join('') + '</ul>';
+    }
+    html += '<textarea id="diary" class="diary-ta" rows="5" placeholder="Что собрал · что измерил (число + единица) · что сломалось и как починил · что не понял…">' + esc((state.notes || {})[day.d] || '') + '</textarea>';
+    html += '<p class="bb-caption">Дневник сохраняется автоматически и синхронизируется между устройствами.</p></div>';
 
     if (done) {
       html += '<div class="finish"><div class="finish-left"><div class="day-done-note">✓ Этап пройден</div></div>';
       html += '<div class="finish-hint">Следующий этап открыт.</div>';
       html += '<button type="button" class="btn ghost" id="btn-reopen">Открыть ещё раз</button></div>';
     } else {
-      const missingSteps = day.st.length - checked;
-      let hint;
-      if (missingSteps > 0) hint = 'Отметь все шаги — осталось ' + missingSteps + '.';
-      else hint = 'Все шаги отмечены — можно завершить этап.';
-      html += '<div class="finish"><div class="finish-hint">' + esc(hint) + '</div>';
+      const hint = qz.length
+        ? (ready ? 'Все вопросы решены верно — можно завершить этап.' : 'Ответь на все вопросы верно — осталось ' + (qz.length - qdone) + '.')
+        : 'Прочитай теорию, сделай шаги — и завершай этап.';
+      html += '<div class="finish"><div class="finish-hint" id="finish-hint">' + esc(hint) + '</div>';
       html += '<button type="button" class="btn" id="btn-finish"' + (ready ? '' : ' disabled') + '>Завершить этап</button></div>';
     }
 
@@ -779,6 +815,20 @@
     el('kit-selected').textContent = 'Выбрано: ' + state.kit.length;
   }
 
+  function refreshFinish() {
+    const day = byDay[state.current];
+    const hintEl = el('finish-hint'), btn = el('btn-finish');
+    if (!day || !hintEl || !btn) return;
+    const qz = day.qz || [];
+    const st = (state.quiz || {})[day.d] || [];
+    const qdone = qz.filter((_, i) => st[i]).length;
+    const ready = !qz.length || qdone === qz.length;
+    btn.disabled = !ready;
+    hintEl.textContent = qz.length
+      ? (ready ? 'Все вопросы решены верно — можно завершить этап.' : 'Ответь на все вопросы верно — осталось ' + (qz.length - qdone) + '.')
+      : 'Прочитай теорию, сделай шаги — и завершай этап.';
+  }
+
   function setCurrent(d) {
     state.view = 'course';
     state.current = d;
@@ -799,14 +849,53 @@
         setCurrent(+b.dataset.day);
       });
     });
-    document.querySelectorAll('[data-step]').forEach(inp => {
-      inp.addEventListener('change', () => {
+    // вопросы: клик по варианту — сразу верно/неверно + объяснение
+    document.querySelectorAll('.qz-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
         const day = byDay[state.current];
-        stepsState(day)[+inp.dataset.step] = inp.checked;
-        save();
-        render();
+        if (!day || !day.qz) return;
+        const qi = +btn.dataset.qi, oi = +btn.dataset.oi;
+        const item = day.qz[qi];
+        const box = document.getElementById('qz-' + qi);
+        if (!item || !box) return;
+        if (!state.quiz) state.quiz = {};
+        if (!state.quiz[day.d]) state.quiz[day.d] = [];
+        const correct = oi === item.a;
+        const opts = Array.from(box.querySelectorAll('.qz-opt'));
+        opts.forEach(b => b.classList.remove('good', 'bad'));
+        box.querySelectorAll('.qz-why').forEach(w => { w.hidden = false; });
+        const whyEl = box.querySelector('.qz-why');
+        if (correct) {
+          btn.classList.add('good');
+          opts.forEach(b => { b.disabled = true; if (+b.dataset.oi === item.a) b.classList.add('good'); });
+          box.classList.add('ok');
+          whyEl.innerHTML = '<b>Верно.</b> ' + linkTerms(item.why || '');
+          state.quiz[day.d][qi] = true;
+          save();
+          refreshFinish();
+        } else {
+          btn.classList.add('bad');
+          const right = box.querySelector('.qz-opt[data-oi="' + item.a + '"]');
+          if (right) right.classList.add('good');
+          whyEl.innerHTML = '<b>Неверно.</b> ' + linkTerms(item.why || '') + ' Правильный вариант подсвечен — нажми на него.';
+        }
       });
     });
+
+    // дневник этапа
+    const diary = el('diary');
+    if (diary) {
+      diary.addEventListener('input', () => {
+        const day = byDay[state.current];
+        if (!day) return;
+        if (!state.notes) state.notes = {};
+        state.notes[day.d] = diary.value;
+        state.savedAt = Date.now();
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+        schedulePush();
+      });
+    }
+
     const btn = el('btn-finish');
     if (btn) {
       btn.addEventListener('click', () => {
@@ -943,7 +1032,8 @@
     const remoteReset = +remote.resetAt || 0;
     const localReset = +local.resetAt || 0;
     if (remoteReset > localReset) {
-      return { state: Object.assign({}, remote, { resetAt: remoteReset }), changed: true };
+      const clean = Object.assign({ done: {}, started: {}, steps: {}, quiz: {}, notes: {} }, remote, { resetAt: remoteReset });
+      return { state: clean, changed: true };
     }
 
     const done = Object.assign({}, remote.done || {});
@@ -977,6 +1067,31 @@
     });
     if (j(steps) !== j(local.steps || {})) changed = true;
     out.steps = steps;
+
+    // ответы на вопросы: верно, если хоть на одном устройстве вопрос решён верно
+    const quiz = {};
+    const qdays = Array.from(new Set(Object.keys(local.quiz || {}).concat(Object.keys(remote.quiz || {}))));
+    qdays.forEach(d => {
+      const a = (local.quiz || {})[d] || [], b = (remote.quiz || {})[d] || [];
+      const arr = a.slice();
+      for (let i = 0; i < b.length; i++) arr[i] = !!(arr[i] || b[i]);
+      quiz[d] = arr;
+    });
+    if (j(quiz) !== j(local.quiz || {})) changed = true;
+    out.quiz = quiz;
+
+    // дневник: при конфликте берём текст с устройства, которое сохранило позже
+    const newerSide = (remote.savedAt || 0) > (local.savedAt || 0);
+    const notes = {};
+    const ndays = Array.from(new Set(Object.keys(local.notes || {}).concat(Object.keys(remote.notes || {}))));
+    ndays.forEach(d => {
+      const a = (local.notes || {})[d], b = (remote.notes || {})[d];
+      if (a == null || a === '') notes[d] = b;
+      else if (b == null || b === '') notes[d] = a;
+      else notes[d] = newerSide ? b : a;
+    });
+    if (j(notes) !== j(local.notes || {})) changed = true;
+    out.notes = notes;
 
     if ((remote.savedAt || 0) > (local.savedAt || 0)) {
       ['current', 'board', 'boardView', 'refPin', 'view'].forEach(k => {

@@ -772,3 +772,28 @@ html[data-theme="dark"] .term-pop { box-shadow: 6px 6px 0 rgba(0,0,0,.45); }
   .ref table { font-size: 12px; }
   .kit-items { gap: 5px; }
 }
+
+/* вопросы с проверкой, подводные камни, дневник */
+.theory p { margin: 0 0 10px; }
+.theory p:last-child { margin-bottom: 0; }
+.pit-list { display: flex; flex-direction: column; gap: 10px; }
+.pit { border: 1.5px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--amber-soft); }
+.pit b { display: block; margin-bottom: 4px; }
+.pit-row { font-size: 14px; margin-top: 3px; }
+.pit-k { display: inline-block; min-width: 86px; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-right: 6px; }
+.qz-list { display: flex; flex-direction: column; gap: 14px; }
+.qz { border: 1.5px solid var(--line); border-radius: 8px; padding: 12px 14px; background: var(--panel); }
+.qz.ok { border-color: var(--green); }
+.qz-q { font-weight: 600; margin-bottom: 8px; }
+.qz-opts { display: flex; flex-direction: column; gap: 6px; }
+.qz-opt { text-align: left; padding: 8px 12px; border: 1.5px solid var(--line-2); border-radius: 7px; background: var(--panel-2); color: var(--ink); cursor: pointer; font: inherit; }
+.qz-opt:hover:not([disabled]) { border-color: var(--ink); }
+.qz-opt.good { border-color: var(--green); background: var(--green-soft); color: var(--green); font-weight: 600; }
+.qz-opt.bad { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.qz-opt[disabled] { cursor: default; }
+.qz-why { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--line-2); background: var(--panel-2); font-size: 14px; }
+.qz-why[hidden] { display: none; }
+.qz.ok .qz-why { border-left-color: var(--green); }
+.diary-hints { margin: 0 0 8px; padding-left: 18px; font-size: 14px; }
+.diary-ta { width: 100%; min-height: 110px; resize: vertical; padding: 10px 12px; border: 1.5px solid var(--line-2); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; line-height: 1.5; }
+.diary-ta:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
