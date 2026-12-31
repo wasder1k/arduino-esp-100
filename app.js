@@ -8,6 +8,44 @@
   const KEY_STORE = 'arduino100_key'; // запомненный вход (ключ-хэш); если его нет — показываем пароль
   const GH_REPO = 'https://github.com/wasder1k/arduino-esp-100';
   const GH_RAW = 'https://raw.githubusercontent.com/wasder1k/arduino-esp-100';
+
+  // Библиотеки курса → GitHub (репозиторий + ZIP-архив) — на случай, если менеджер библиотек не качает без VPN.
+  const LIB_GH = [
+    ['DHT sensor library', [
+      ['DHT sensor library', 'adafruit/DHT-sensor-library', 'master'],
+      ['Adafruit Unified Sensor', 'adafruit/Adafruit_Sensor', 'master']
+    ]],
+    ['LiquidCrystal I2C', [['LiquidCrystal I2C', 'johnrickman/LiquidCrystal_I2C', 'master']]],
+    ['MFRC522', [['MFRC522', 'miguelbalboa/rfid', 'master']]],
+    ['LedControl', [['LedControl', 'wayoda/LedControl', 'master']]],
+    ['MD_MAX72XX', [['MD_MAX72XX', 'MajicDesigns/MD_MAX72XX', 'main']]],
+    ['ArduinoJson', [['ArduinoJson 7.x', 'bblanchon/ArduinoJson', '7.x']]],
+    ['PubSubClient', [['PubSubClient', 'knolleary/pubsubclient', 'master']]],
+    ['Adafruit GFX Library', [
+      ['Adafruit GFX', 'adafruit/Adafruit-GFX-Library', 'master'],
+      ['Adafruit BusIO', 'adafruit/Adafruit_BusIO', 'master']
+    ]],
+    ['Adafruit ST7735', [
+      ['Adafruit ST7735', 'adafruit/Adafruit-ST7735-Library', 'master'],
+      ['Adafruit BusIO', 'adafruit/Adafruit_BusIO', 'master']
+    ]],
+    ['ElegantOTA', [['ElegantOTA', 'ayushsharma82/ElegantOTA', 'master']]],
+    ['Adafruit VL53L0X', [
+      ['Adafruit VL53L0X', 'adafruit/Adafruit_VL53L0X', 'master'],
+      ['Adafruit BusIO', 'adafruit/Adafruit_BusIO', 'master']
+    ]],
+    ['OneWire', [['OneWire', 'PaulStoffregen/OneWire', 'master']]],
+    ['DallasTemperature', [['DallasTemperature', 'milesburton/Arduino-Temperature-Control-Library', 'master']]]
+  ];
+
+  function libGhLinks(label) {
+    const hit = LIB_GH.find(([k]) => label.indexOf(k) === 0);
+    if (!hit) return '';
+    return hit[1].map(([nm, repo, br]) =>
+      '<a href="https://github.com/' + repo + '" target="_blank" rel="noopener">' + esc(nm) + ' на GitHub</a> · ' +
+      '<a href="https://github.com/' + repo + '/archive/refs/heads/' + br + '.zip">ZIP</a>'
+    ).join(' · ');
+  }
   let syncKey = '';
   let pushTimer = null;
   let pullAt = 0;
@@ -582,7 +620,13 @@
     html += '<div class="section libs-box"><h4>Что установить</h4>';
     if (libs.length) {
       html += '<p class="bb-caption">Arduino IDE → Инструменты → Управление библиотеками (Ctrl+Shift+I) → в поиске набери название → «Установить». Потом перезапусти Arduino IDE.</p>';
-      html += '<ul class="libs-list">' + libs.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+      html += '<ul class="libs-list">';
+      libs.forEach(x => {
+        const gh = libGhLinks(x);
+        html += '<li>' + esc(x) + (gh ? ' — ' + gh : '') + '</li>';
+      });
+      html += '</ul>';
+      html += '<p class="bb-caption"><b>Не качает менеджер библиотек (без VPN)?</b> Качай ZIP с GitHub по ссылке в списке и ставь вручную: Arduino IDE → <b>Скетч → Подключить библиотеку → Добавить .ZIP библиотеку…</b> → выбери скачанный ZIP → перезапусти IDE. Зависимости (Adafruit Unified Sensor, Adafruit BusIO) ставь так же — ссылки в списке.</p>';
     } else {
       html += '<p class="bb-caption">Дополнительные библиотеки для этого этапа не нужны — всё уже в ядре ESP8266.</p>';
     }
