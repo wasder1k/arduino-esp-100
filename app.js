@@ -576,6 +576,20 @@
 
     html += hwGalleryHTML(day);
 
+    const libs = day.libs || [];
+    html += '<div class="section libs-box"><h4>Что установить</h4>';
+    if (libs.length) {
+      html += '<p class="bb-caption">Arduino IDE → Инструменты → Управление библиотеками (Ctrl+Shift+I) → в поиске набери название → «Установить». Потом перезапусти Arduino IDE.</p>';
+      html += '<ul class="libs-list">' + libs.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+    } else {
+      html += '<p class="bb-caption">Дополнительные библиотеки для этого этапа не нужны — всё уже в ядре ESP8266.</p>';
+    }
+    html += '<p class="bb-caption">Плата и ядро ESP8266 (Инструменты → Плата → ESP8266 → NodeMCU 1.0) ставятся один раз — в этапе 3.</p>';
+    if (day.code && /ТВОЙ_WIFI|ТВОЙ_ПАРОЛЬ|123456:ABC|your_wifi|PUT_TOKEN/.test(day.code)) {
+      html += '<p class="bb-caption libs-warn">В коде есть заглушки (ТВОЙ_WIFI, ТВОЙ_ПАРОЛЬ, токен и т.п.) — замени их на свои данные перед загрузкой.</p>';
+    }
+    html += '</div>';
+
     if (day.code) {
       html += '<div class="section"><h4>Код · основа</h4><div class="code-block"><button type="button" class="copy-btn" data-copy>копировать</button><pre>' + esc(day.code) + '</pre></div></div>';
     }

@@ -797,3 +797,10 @@ html[data-theme="dark"] .term-pop { box-shadow: 6px 6px 0 rgba(0,0,0,.45); }
 .diary-hints { margin: 0 0 8px; padding-left: 18px; font-size: 14px; }
 .diary-ta { width: 100%; min-height: 110px; resize: vertical; padding: 10px 12px; border: 1.5px solid var(--line-2); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; line-height: 1.5; }
 .diary-ta:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+
+/* «Что установить»: библиотеки */
+.libs-box { border: 1.5px solid var(--line); border-radius: 8px; padding: 10px 14px; background: var(--panel); }
+.libs-box .bb-caption { margin: 4px 0; }
+.libs-list { margin: 6px 0 8px; padding-left: 18px; font-size: 14px; }
+.libs-list li { margin: 3px 0; }
+.libs-warn { color: var(--accent); font-weight: 600; }
