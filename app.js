@@ -5,6 +5,7 @@
   const KEY = 'arduino100_v2';
   // Основной адрес — кастомный домен (workers.dev в РФ может тормозить/блокироваться), запасной — workers.dev.
   const SYNC_APIS = ['https://sync.titanvpn.fun', 'https://arduino-sync.tecno-amirhan.workers.dev'];
+  const KEY_STORE = 'arduino100_key'; // запомненный вход (ключ-хэш); если его нет — показываем пароль
   let syncKey = '';
   let pushTimer = null;
   let pullAt = 0;
@@ -1014,6 +1015,14 @@
     if (!syncKey) return;
     try {
       const r = await syncFetch('/state?key=' + encodeURIComponent(syncKey), { cache: 'no-store' });
+      if (r.status === 403) {
+        // ключ устарел (пароль сменили) — забываем вход и просим пароль
+        try { localStorage.removeItem(KEY_STORE); } catch (e) {}
+        syncKey = '';
+        openGate();
+        gateShowErr('Вход устарел — введи пароль ещё раз');
+        return;
+      }
       if (!r.ok) { setSyncPill('error'); return; }
       const jr = await r.json();
       if (!jr || !jr.ok) return;
@@ -1066,6 +1075,7 @@
       try { jr = await r.json(); } catch (err) {}
       if (r.ok && jr && jr.ok && jr.key) {
         syncKey = jr.key;
+        try { localStorage.setItem(KEY_STORE, syncKey); } catch (e) {}
         inp.value = '';
         closeGate();
         setSyncPill('saving');
@@ -1152,6 +1162,20 @@
   if (!byDay[state.current]) state.current = 1;
   state.view = 'course';
   render();
+
+  // Автовход: если вход уже запомнен — пароль не спрашиваем; иначе показываем гейт.
+  (function autoLogin() {
+    let saved = '';
+    try { saved = localStorage.getItem(KEY_STORE) || ''; } catch (e) {}
+    if (saved) {
+      syncKey = saved;
+      closeGate();
+      setSyncPill('saving');
+      pullRemote();
+    } else {
+      openGate();
+    }
+  })();
 
   window.__arduino100 = { state, save };
 })();
