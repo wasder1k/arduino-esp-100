@@ -3,6 +3,10 @@
 
   const DATA = window.COURSE_DATA;
   const KEY = 'arduino100_v2';
+  const SYNC_API = 'https://arduino-sync.tecno-amirhan.workers.dev';
+  let syncKey = '';
+  let pushTimer = null;
+  let pullAt = 0;
   // Твой набор: с него стартует «Мой комплект» (и он же дописывается к уже сохранённому).
   const DEFAULT_KIT = ['lcd1602', 'rc522', 'touch_ttp223', 'relay', 'max7219', 'matrix8x8', 'seg7_3641as', 'sg90', 'dht11', 'led', 'capacitor', 'resistor', 'button', 'breadboard', 'ir_obstacle', 'inmp441', 'tft18'];
   const state = load();
@@ -16,6 +20,7 @@
         if (!s.board) s.board = 'esp8266';
         if (!s.boardView) s.boardView = 'top';
         if (s.refPin == null) s.refPin = '';
+        if (!s.savedAt) s.savedAt = 0;
         if (!s.kitSeeded) {
           s.kit = Array.from(new Set((s.kit || []).concat(DEFAULT_KIT)));
           s.kitSeeded = true;
@@ -23,11 +28,13 @@
         return s;
       }
     } catch (e) {}
-    return { done: {}, started: {}, current: 1, kit: DEFAULT_KIT.slice(), kitSeeded: true, board: 'esp8266', steps: {}, view: 'course', boardView: 'top', refPin: '' };
+    return { done: {}, started: {}, current: 1, kit: DEFAULT_KIT.slice(), kitSeeded: true, board: 'esp8266', steps: {}, view: 'course', boardView: 'top', refPin: '', savedAt: 0 };
   }
 
   function save() {
+    state.savedAt = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    schedulePush();
   }
 
   const allDays = DATA.phases.flatMap(p => p.days);
@@ -450,30 +457,38 @@
   function hwGalleryHTML(day) {
     const text = stageText(day);
     const pins = mentionedPins(text, day);
-    const mods = mentionedModules(text, day);
+    const mods = mentionedModules(text, day).filter(info => PHOTOS.modules && PHOTOS.modules[info.id]);
     const is8266 = state.board === 'esp8266';
-    if (!pins.length && !mods.length) return '';
     const view = state.boardView === 'bottom' ? 'bottom' : 'top';
     const bPhoto = PHOTOS.board && PHOTOS.board.esp8266 && PHOTOS.board.esp8266[view];
-    let html = '<div class="section"><h4>Плата и модули · пины на картинках</h4><div class="hw-grid">';
-    if (is8266) {
-      html += '<div class="hw-card' + (bPhoto ? ' photo' : '') + '">' +
+    const showBoard = is8266 && !!bPhoto;
+    if (!showBoard && !mods.length) {
+      return (!is8266 ? '<div class="section"><p class="bb-caption">Фото платы в курсе есть для ESP8266 — основной платы курса. Модули с фото показываются ниже.</p></div>' : '');
+    }
+    let html = '<div class="section"><h4>Плата и модули · пины на фото</h4><div class="hw-grid">';
+    if (showBoard) {
+      const shown = pins.filter(p => bPhoto.pins && bPhoto.pins[p]);
+      html += '<div class="hw-card photo">' +
         '<div class="hw-head"><span>ESP8266 NodeMCU</span><span class="view-btns">' +
         '<button type="button" class="view-btn' + (view === 'top' ? ' on' : '') + '" data-board-view="top">сверху</button>' +
         '<button type="button" class="view-btn' + (view === 'bottom' ? ' on' : '') + '" data-board-view="bottom">снизу</button>' +
-        '</span></div><div class="hw-svg">' + (bPhoto ? photoOverlay(bPhoto, pins) : boardSVG(view, pins)) + '</div>' +
+        '</span></div><div class="hw-svg">' + photoOverlay(bPhoto, pins) + '</div>' +
         '<p class="bb-caption">' + (pins.length
-          ? 'В этапе упоминаются пины: ' + pins.map(esc).join(', ') + (bPhoto ? (bPhoto.pins && Object.keys(bPhoto.pins).length ? '. Обведённые — на фото.' : '. Фото добавлено, кружки пока не размечены.') : '. Они обведены на схеме. Жёлтые — пины загрузки (D3/D4/D8), серые — заняты flash.')
+          ? 'В этапе упоминаются пины: ' + pins.map(esc).join(', ') + (shown.length ? '. На фото обведены: ' + shown.map(esc).join(', ') + '.' : '.') + ' Нажми на фото, чтобы увеличить.'
           : 'Конкретные пины в этапе не упоминаются.') + '</p></div>';
     }
     mods.forEach(info => {
-      const mPhoto = PHOTOS.modules && PHOTOS.modules[info.id];
-      html += '<div class="hw-card' + (mPhoto ? ' photo' : '') + '"><div class="hw-head"><span>' + esc(info.title) + '</span></div>' +
-        '<div class="hw-svg">' + (mPhoto ? photoOverlay(mPhoto) : moduleSVG(info.title, info.pins)) + '</div>' +
-        '<p class="bb-caption">Пины: ' + info.pins.map(esc).join(', ') + (mPhoto ? (mPhoto.pins && Object.keys(mPhoto.pins).length ? ' — обведены на фото.' : ' — фото добавлено, кружки пока не размечены.') : ' — обведены на схеме.') + '</p></div>';
+      const mPhoto = PHOTOS.modules[info.id];
+      const shown = Object.keys(mPhoto.pins || {});
+      const missing = info.pins.filter(p => shown.indexOf(p) === -1);
+      html += '<div class="hw-card photo"><div class="hw-head"><span>' + esc(info.title) + '</span></div>' +
+        '<div class="hw-svg">' + photoOverlay(mPhoto) + '</div>' +
+        '<p class="bb-caption">' + (shown.length
+          ? 'На фото обведены: ' + shown.map(esc).join(', ') + '.'
+          : 'Фото модуля.') + (missing.length ? ' На этом фото не видны: ' + missing.map(esc).join(', ') + '.' : '') + ' Нажми на фото, чтобы увеличить.</p></div>';
     });
     html += '</div>';
-    if (!is8266) html += '<p class="bb-caption">Вид платы показан для ESP8266 — основной платы курса.</p>';
+    if (!is8266) html += '<p class="bb-caption">Фото платы в курсе есть для ESP8266 — основной платы курса.</p>';
     html += '</div>';
     return html;
   }
@@ -546,13 +561,16 @@
     html += '<div class="section"><h4>Как это работает</h4><p class="theory">' + linkTerms(day.th) + '</p></div>';
 
     if (day.w || day.comp) {
-      html += '<div class="section"><h4>Макетная плата · схема</h4><div class="bb-wrap">' + breadboardSVG(day, state.board) + '</div>';
-      html += '<div class="wire-legend">';
-      parseWiring(day.w).forEach((w, i) => {
-        html += '<span><i style="background:' + WIRE_COLORS[i % WIRE_COLORS.length] + '"></i>' + esc(boardPinLabel(state.board, w.board)) + ' → ' + esc(w.sensor) + '</span>';
-      });
-      html += '</div>';
-      html += '<p class="bb-caption">Провод из платы идёт в верхнюю половину макетки одного числового столбца, провод модуля — в ту же половину. Цвет = соединение. На ESP8266 подписи пинов даны как D-пин · GPIO.</p></div>';
+      const wires = parseWiring(day.w);
+      if (wires.length) {
+        html += '<div class="section"><h4>Подключение на макетке</h4>';
+        html += '<div class="wire-legend">';
+        wires.forEach((w, i) => {
+          html += '<span><i style="background:' + WIRE_COLORS[i % WIRE_COLORS.length] + '"></i>' + esc(boardPinLabel(state.board, w.board)) + ' → ' + esc(w.sensor) + '</span>';
+        });
+        html += '</div>';
+        html += '<p class="bb-caption">Каждая строка — один провод: пин платы → пин модуля. На ESP8266 подписи пинов даны как D-пин · GPIO.</p></div>';
+      }
     }
 
     html += hwGalleryHTML(day);
@@ -626,7 +644,7 @@
       '<h3 id="sec-pins">Пины NodeMCU ESP8266</h3>' +
       '<div class="hw-card ref-board' + (bTopPhoto ? ' photo' : '') + '">' +
       '<div class="hw-head"><span>ESP8266 NodeMCU</span><span class="hw-hint">нажми строку в таблице — пин обведётся</span></div>' +
-      '<div class="hw-svg">' + (bTopPhoto ? photoOverlay(bTopPhoto, state.refPin ? [state.refPin] : null) : boardSVG('top', state.refPin ? [state.refPin] : [])) + '</div>' +
+      '<div class="hw-svg">' + (bTopPhoto ? photoOverlay(bTopPhoto, state.refPin ? [state.refPin] : null) : '') + '</div>' +
       '</div>' +
       '<table class="pin-table">' +
       '<tr><th>Пин</th><th>GPIO</th><th>Особенность</th></tr>' +
@@ -889,6 +907,181 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
   el('lightbox-close').addEventListener('click', (e) => { e.stopPropagation(); closeLightbox(); });
 
+  // ---------- вход по паролю и синхронизация (Cloudflare Worker + KV) ----------
+
+  function setSyncPill(mode) {
+    const p = el('sync-pill');
+    if (!p) return;
+    p.className = 'sync-pill' + (mode ? ' ' + mode : '');
+    if (mode === 'ok') { p.textContent = '✓ синхрон'; p.title = 'Прогресс сохранён на сервере и синхронизирован между устройствами'; }
+    else if (mode === 'saving') { p.textContent = '…'; p.title = 'Сохраняю на сервер…'; }
+    else if (mode === 'offline') { p.textContent = 'офлайн'; p.title = 'Нет связи с сервером — прогресс пока хранится в этом браузере'; }
+    else if (mode === 'error') { p.textContent = 'ошибка'; p.title = 'Сервер не принял сохранение, попробуем ещё раз при следующем действии'; }
+    else { p.textContent = '…'; }
+  }
+
+  // Объединение прогресса двух устройств: отметки, шаги и комплект — по объединению (ничего не теряется),
+  // текущие настройки (этап, плата, вид) — от того, кто сохранил позже.
+  function mergeSync(local, remote) {
+    if (!remote || typeof remote !== 'object') return { state: local, changed: false };
+    const j = x => JSON.stringify(x);
+    const out = Object.assign({}, local);
+    let changed = false;
+
+    const done = Object.assign({}, remote.done || {});
+    Object.keys(local.done || {}).forEach(k => {
+      const a = local.done[k], b = done[k];
+      if (!b || ((a && a.at) || 0) >= ((b && b.at) || 0)) done[k] = a;
+    });
+    if (j(done) !== j(local.done || {})) changed = true;
+    out.done = done;
+
+    const started = Object.assign({}, remote.started || {});
+    Object.keys(local.started || {}).forEach(k => {
+      const a = local.started[k], b = started[k];
+      if (b == null || (a != null && a < b)) started[k] = a;
+    });
+    if (j(started) !== j(local.started || {})) changed = true;
+    out.started = started;
+
+    const kit = Array.from(new Set([].concat(local.kit || [], remote.kit || [])));
+    if (kit.length !== (local.kit || []).length) changed = true;
+    out.kit = kit;
+    out.kitSeeded = true;
+
+    const steps = {};
+    const days = Array.from(new Set(Object.keys(local.steps || {}).concat(Object.keys(remote.steps || {}))));
+    days.forEach(d => {
+      const a = (local.steps || {})[d] || [], b = (remote.steps || {})[d] || [];
+      const arr = a.slice();
+      for (let i = 0; i < b.length; i++) arr[i] = !!(arr[i] || b[i]);
+      steps[d] = arr;
+    });
+    if (j(steps) !== j(local.steps || {})) changed = true;
+    out.steps = steps;
+
+    if ((remote.savedAt || 0) > (local.savedAt || 0)) {
+      ['current', 'board', 'boardView', 'refPin', 'view'].forEach(k => {
+        if (remote[k] != null && remote[k] !== local[k]) { out[k] = remote[k]; changed = true; }
+      });
+    }
+    out.savedAt = Math.max(local.savedAt || 0, remote.savedAt || 0);
+    return { state: out, changed };
+  }
+
+  async function pushNow() {
+    if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
+    if (!syncKey) return;
+    try {
+      const r = await fetch(SYNC_API + '/state?key=' + encodeURIComponent(syncKey), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ state: state }),
+        keepalive: true
+      });
+      setSyncPill(r.ok ? 'ok' : 'error');
+    } catch (e) {
+      setSyncPill('offline');
+    }
+  }
+
+  function schedulePush() {
+    if (!syncKey) return;
+    setSyncPill('saving');
+    if (pushTimer) clearTimeout(pushTimer);
+    pushTimer = setTimeout(pushNow, 900);
+  }
+
+  async function pullRemote() {
+    if (!syncKey) return;
+    try {
+      const r = await fetch(SYNC_API + '/state?key=' + encodeURIComponent(syncKey), { cache: 'no-store' });
+      if (!r.ok) { setSyncPill('error'); return; }
+      const jr = await r.json();
+      if (!jr || !jr.ok) return;
+      if (!jr.state) { await pushNow(); return; }
+      const m = mergeSync(state, jr.state);
+      if (m.changed) {
+        Object.assign(state, m.state);
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+        render();
+        schedulePush();
+      } else {
+        setSyncPill('ok');
+      }
+    } catch (e) {
+      setSyncPill('offline');
+    }
+  }
+
+  function openGate() {
+    document.body.classList.add('gate-open');
+    el('gate').hidden = false;
+    setTimeout(() => { const i = el('gate-pass'); if (i) i.focus(); }, 60);
+  }
+  function closeGate() {
+    el('gate').hidden = true;
+    document.body.classList.remove('gate-open');
+  }
+  function gateShowErr(text) {
+    const e = el('gate-err');
+    e.textContent = text || '';
+    e.hidden = !text;
+  }
+
+  async function gateSubmit(ev) {
+    if (ev) ev.preventDefault();
+    const inp = el('gate-pass');
+    const pw = inp.value;
+    if (!pw) { gateShowErr('Введи пароль'); return; }
+    const btn = el('gate-btn');
+    btn.disabled = true;
+    btn.textContent = 'Проверяю…';
+    gateShowErr('');
+    try {
+      const r = await fetch(SYNC_API + '/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pw })
+      });
+      let jr = null;
+      try { jr = await r.json(); } catch (err) {}
+      if (r.ok && jr && jr.ok && jr.key) {
+        syncKey = jr.key;
+        inp.value = '';
+        closeGate();
+        setSyncPill('saving');
+        await pullRemote();
+        pushNow();
+      } else if (r.status === 401) {
+        gateShowErr('Неверный пароль');
+        inp.select();
+      } else {
+        gateShowErr('Сервер ответил ошибкой — попробуй ещё раз');
+      }
+    } catch (err) {
+      gateShowErr('Нет связи с сервером — проверь интернет и попробуй снова');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Войти';
+    }
+  }
+  el('gate-form').addEventListener('submit', gateSubmit);
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && syncKey && Date.now() - pullAt > 8000) {
+      pullAt = Date.now();
+      pullRemote();
+    }
+  });
+  window.addEventListener('focus', () => {
+    if (syncKey && Date.now() - pullAt > 8000) {
+      pullAt = Date.now();
+      pullRemote();
+    }
+  });
+  window.addEventListener('pagehide', () => { if (syncKey && pushTimer) pushNow(); });
+
   // ---------- вкладки ----------
 
   document.querySelectorAll('.tab').forEach(t => {
@@ -938,7 +1131,9 @@
   document.addEventListener('click', e => { if (e.target === el('kit-modal')) closeKit(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el('kit-modal').hidden) closeKit(); });
 
-  setCurrent(state.current || 1);
+  if (!byDay[state.current]) state.current = 1;
+  state.view = 'course';
+  render();
 
   window.__arduino100 = { state, save };
 })();

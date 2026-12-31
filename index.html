@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ESP8266 · 100 этапов — Arduino-прошивки своими руками</title>
   <meta name="description" content="Курс Arduino/ESP8266 на 100 этапов для тех, кто уже делал проекты с ИИ-кодом: схемы на макетной плате, датчики, WiFi, MQTT, OTA, отладка.">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261231a">
   <script>try{var t=localStorage.getItem('arduino100_theme');document.documentElement.dataset.theme=(t==='light'?'light':'dark');}catch(e){}</script>
 </head>
-<body>
+<body class="gate-open">
   <header class="top">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">▲</span>
@@ -32,6 +32,7 @@
     </div>
 
     <div class="top-actions">
+      <span class="sync-pill" id="sync-pill" title="Синхронизация между устройствами">…</span>
       <button type="button" class="btn ghost" id="btn-theme" aria-label="Переключить тему" title="Тёмная / светлая тема">☀</button>
       <button type="button" class="btn ghost" id="btn-kit">Мой комплект <b id="kit-count">0</b></button>
     </div>
@@ -73,9 +74,20 @@
     <div class="lightbox-body" id="lightbox-body"></div>
   </div>
 
-  <script src="course-data.js"></script>
-  <script src="simple-data.js"></script>
-  <script src="photos.js"></script>
-  <script src="app.js"></script>
+  <div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="Вход">
+    <form class="gate-card" id="gate-form" autocomplete="off">
+      <div class="gate-mark" aria-hidden="true">▲</div>
+      <h2>ESP8266 · 100 этапов</h2>
+      <p class="muted">Личный курс. Введи пароль, чтобы войти и синхронизировать прогресс.</p>
+      <input type="password" id="gate-pass" placeholder="Пароль" autocomplete="current-password" required>
+      <button type="submit" class="btn" id="gate-btn">Войти</button>
+      <p class="gate-err" id="gate-err" hidden></p>
+    </form>
+  </div>
+
+  <script src="course-data.js?v=20261231a"></script>
+  <script src="simple-data.js?v=20261231a"></script>
+  <script src="photos.js?v=20261231a"></script>
+  <script src="app.js?v=20261231a"></script>
 </body>
 </html>
