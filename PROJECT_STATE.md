@@ -65,6 +65,7 @@ arduino-esp-100/
 
 | Дата | Коммит | Что изменилось |
 |------|--------|----------------|
+| 2026-12-31 | d0c5caf | синхронизация переведена на кастомный домен https://sync.titanvpn.fun (воркер arduino-sync, DNS AAAA+route в зоне titanvpn.fun; workers.dev таймаутит), фолбэк на workers.dev и таймаут 9с в app.js |
 | 2026-12-31 | c9e9035 | вход по паролю (проверка через Cloudflare Worker arduino-sync, secrets/ключ не в cookies, пароль не в репо) + синхронизация прогресса через KV (merge done/started/steps/kit, «кто позже сохранил» — для текущих), пины размечены кружками на всех реальных фото (scripts/pins.json → photos.js), SVG-рисунки доски/модулей/макетки убраны, оставлены фото + текстовый список подключений |
 | 2026-12-30 | 8af941b | компактные фото-миниатюры (до 230px) + лайтбокс по клику (крестик/Esc/фон); «Low Level Trigger» переименован в relay-back.jpg — это оборот реле, кредиты поправлены (app.js, index.html, styles.css, photos.js, assets/img) |
 | 2026-12-30 | 883ca6c | фото пользователя: MAX7219 (лицо/оборот), RC522 с картой и брелоком, реле JQC-3FF-S-Z (лицо), LM393 (оборот); создан PROJECT_STATE.md (assets/img, photos.js, PROJECT_STATE.md) |
